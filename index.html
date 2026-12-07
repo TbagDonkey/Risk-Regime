@@ -411,7 +411,8 @@ const list=s=>[...new Set(String(s||'').toUpperCase().split(/[\s,;]+/).map(x=>x.
 const MIN=6e4,HR=36e5,DAY=864e5;
 const FA='https://fapi.binance.com';
 
-const COINS='BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S';
+const COINS='BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S TAO TIA TRUMP TRX UNI VIRTUAL WIF WLD XLM XPL ZEC ZRO';
+const OLD_COINS='BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S'; // earlier default: upgrade saved lists that were never customised
 // Personal settings built into this file (filled in by "Save my personal copy"). Empty in the shared version.
 const BAKED=/*BAKED*/{}/*END*/;
 const DEF={tdKey:'',cgKey:'',minCap:1,minVol:50,memes:false,p4On:3,p4Off:-3,p1On:3,p1Off:-3,wOn:2,wOff:-2,dOn:3,dOff:-3,notify:false,perps:COINS,spot:COINS};
@@ -419,6 +420,7 @@ let S={...DEF};
 S={...DEF,...BAKED};
 try{S={...S,...JSON.parse(localStorage.getItem('rr.settings')||'{}')}}catch(e){}
 for(const k of ['ltfOn','ltfOff','htfOn','htfOff'])delete S[k];
+for(const k of ['perps','spot'])if(String(S[k]).trim()===OLD_COINS)S[k]=COINS;
 const saveS=()=>{try{localStorage.setItem('rr.settings',JSON.stringify(S))}catch(e){}};
 let LOG=[];
 try{LOG=JSON.parse(localStorage.getItem('rr.log2')||'[]')}catch(e){}
