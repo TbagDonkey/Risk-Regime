@@ -381,7 +381,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
         <div class="btns"><button type="button" id="mkcopy">Save my personal copy</button><button type="button" class="ghost" id="cpcopy">Copy file contents</button><span class="note" id="copymsg"></span></div>
       </div>
       <p class="note" id="store-warn" hidden style="color:var(--warn)">This browser isn't saving settings for a file opened from your phone's storage, so keys are kept only until you close the page. Opening the page from a web address fixes this.</p>
-      <p class="note">Keys and lists stay in this browser only. CL, SILVER and SP500 perps aren't crypto and aren't on Binance, so they're left out of the scanner.</p>
+      <p class="note">Keys and lists stay in this browser only. Gold, silver, oil (CL), SP500 and XYZ100 come from Hyperliquid's HIP-3 markets and show in the perps scanner tagged TradFi.</p>
     </details>
     <div class="card" id="health-card">
       <h3>Data health <span class="pill n" id="hl-v">–</span></h3>
@@ -411,16 +411,19 @@ const list=s=>[...new Set(String(s||'').toUpperCase().split(/[\s,;]+/).map(x=>x.
 const MIN=6e4,HR=36e5,DAY=864e5;
 const FA='https://fapi.binance.com';
 
+const TRADFI='GOLD SILVER CL SP500 XYZ100'; // Hyperliquid HIP-3 markets
 const COINS='BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S TAO TIA TRUMP TRX UNI VIRTUAL WIF WLD XLM XPL ZEC ZRO';
-const OLD_COINS='BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S'; // earlier default: upgrade saved lists that were never customised
+const PERP_COINS=COINS+' '+TRADFI;
+const OLD_COINS=['BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S','BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S TAO TIA TRUMP TRX UNI VIRTUAL WIF WLD XLM XPL ZEC ZRO']; // earlier defaults: upgrade saved lists that were never customised
 // Personal settings built into this file (filled in by "Save my personal copy"). Empty in the shared version.
 const BAKED=/*BAKED*/{}/*END*/;
-const DEF={tdKey:'',cgKey:'',minCap:1,minVol:50,memes:false,p4On:3,p4Off:-3,p1On:3,p1Off:-3,wOn:2,wOff:-2,dOn:3,dOff:-3,notify:false,perps:COINS,spot:COINS};
+const DEF={tdKey:'',cgKey:'',minCap:1,minVol:50,memes:false,p4On:3,p4Off:-3,p1On:3,p1Off:-3,wOn:2,wOff:-2,dOn:3,dOff:-3,notify:false,perps:PERP_COINS,spot:COINS};
 let S={...DEF};
 S={...DEF,...BAKED};
 try{S={...S,...JSON.parse(localStorage.getItem('rr.settings')||'{}')}}catch(e){}
 for(const k of ['ltfOn','ltfOff','htfOn','htfOff'])delete S[k];
-for(const k of ['perps','spot'])if(String(S[k]).trim()===OLD_COINS)S[k]=COINS;
+if(OLD_COINS.includes(String(S.perps).trim()))S.perps=PERP_COINS;
+if(OLD_COINS.includes(String(S.spot).trim()))S.spot=COINS;
 const saveS=()=>{try{localStorage.setItem('rr.settings',JSON.stringify(S))}catch(e){}};
 let LOG=[];
 try{LOG=JSON.parse(localStorage.getItem('rr.log2')||'[]')}catch(e){}
@@ -558,7 +561,21 @@ const LOAD={
       Binance:async()=>{const [pi,tk]=await Promise.all([j(FA+'/fapi/v1/premiumIndex'),j(FA+'/fapi/v1/ticker/24hr')]);const ch=new Map(tk.map(x=>[x.symbol,+x.priceChangePercent]));let n=0;for(const x of pi){if(!x.symbol.endsWith('USDT'))continue;const {b,mult}=baseOf(x.symbol.slice(0,-4));put('Binance',b,{sym:x.symbol,px:+x.markPrice/mult,f:+x.lastFundingRate*100,d24:ch.get(x.symbol)});n++}return n},
       Bybit:async()=>{const r=await j('https://api.bybit.com/v5/market/tickers?category=linear');let n=0;for(const x of r.result.list){if(!x.symbol.endsWith('USDT'))continue;const {b,mult}=baseOf(x.symbol.slice(0,-4));put('Bybit',b,{sym:x.symbol,px:+x.lastPrice/mult,f:x.fundingRate!==''&&x.fundingRate!=null?+x.fundingRate*100:null,oi:+x.openInterestValue||null,d24:+x.price24hPcnt*100});n++}return n},
       OKX:async()=>{const [t,oi]=await Promise.all([j('https://www.okx.com/api/v5/market/tickers?instType=SWAP'),j('https://www.okx.com/api/v5/public/open-interest?instType=SWAP').catch(()=>({data:[]}))]);const om=new Map(oi.data.map(x=>[x.instId,+x.oiUsd]));let n=0;for(const x of t.data){const q=x.instId.split('-');if(q[1]!=='USDT')continue;put('OKX',q[0],{sym:x.instId,px:+x.last,oi:om.get(x.instId)||null,d24:pct(+x.last,+x.open24h)});n++}return n},
-      Hyperliquid:async()=>{const [meta,ctx]=await hl({type:'metaAndAssetCtxs'});let n=0;meta.universe.forEach((u,i)=>{const c=ctx[i];if(!c||u.isDelisted)return;let b=u.name,mult=1;if(/^k[A-Z]/.test(b)){b=b.slice(1);mult=1000}put('Hyperliquid',b,{sym:u.name,px:+c.markPx/mult,f:+c.funding*100*8,oi:+c.openInterest*+c.markPx,d24:pct(+c.markPx,+c.prevDayPx)});n++});return n},
+      Hyperliquid:async()=>{
+        const dx=await hl({type:'perpDexs'}).catch(()=>[]);
+        const names=[''].concat((Array.isArray(dx)?dx:[]).filter(d=>d&&d.name).map(d=>d.name));
+        const res=await Promise.allSettled(names.map(d=>hl(d?{type:'metaAndAssetCtxs',dex:d}:{type:'metaAndAssetCtxs'})));
+        let n=0;
+        res.forEach(r=>{if(r.status!=='fulfilled'||!Array.isArray(r.value))return;const [meta,ctx]=r.value;(meta.universe||[]).forEach((u,i)=>{
+          const c=ctx[i];if(!c||u.isDelisted)return;
+          const raw=u.name;let b=raw.includes(':')?raw.split(':')[1]:raw,mult=1;if(/^k[A-Z]/.test(b)){b=b.slice(1);mult=1000}
+          const oi=+c.openInterest*+c.markPx,cur=V[b]&&V[b].Hyperliquid;
+          if(cur&&fin(cur.oi)&&cur.oi>=oi)return; // keep the most liquid listing of a name
+          if(!cur)n++;
+          put('Hyperliquid',b,{sym:raw,hip3:raw.includes(':'),px:+c.markPx/mult,f:+c.funding*100*8,oi,d24:pct(+c.markPx,+c.prevDayPx)});
+        })});
+        if(!n)throw new Error('no markets');return n;
+      },
       BloFin:async()=>{const [t,fr]=await Promise.all([j('https://openapi.blofin.com/api/v1/market/tickers'),j('https://openapi.blofin.com/api/v1/market/funding-rate').catch(()=>null)]);const fm=new Map(fr&&Array.isArray(fr.data)?fr.data.map(x=>[x.instId,+x.fundingRate*100]):[]);let n=0;for(const x of t.data){const q=x.instId.split('-');if(q[1]!=='USDT')continue;put('BloFin',q[0],{sym:x.instId,px:+x.last,f:fm.has(x.instId)?fm.get(x.instId):null,d24:pct(+x.last,+x.open24h)});n++}return n}
     };
     const res=await Promise.allSettled(VENUES.map(k=>T[k]()));
@@ -634,7 +651,7 @@ const LOAD={
       if(!out)return {c,missing:!auto.includes(c),skip:true,listed:Object.keys(at)};
       const d24=VENUES.map(v=>at[v]&&at[v].d24).find(x=>fin(x));
       const x=xv(c,out.oiUsd);
-      return {c,sym:at[used].sym,src:used,auto:auto.includes(c),...out.m,f:x&&fin(x.agg)?x.agg:(at[used]?at[used].f:null),d24:fin(d24)?d24:null,oi24:out.oi24,ls:out.ls,xv:x};
+      return {c,sym:at[used].sym,src:used,hip3:!!at[used].hip3,auto:auto.includes(c),...out.m,f:x&&fin(x.agg)?x.agg:(at[used]?at[used].f:null),d24:fin(d24)?d24:null,oi24:out.oi24,ls:out.ls,xv:x};
     });
     return {rows,t:Date.now(),auto:auto.slice().sort().join(' ')};
   }),
@@ -961,7 +978,7 @@ function scanner(p){
     if(sp>=60&&sp>=lp)sig=['S','Short forming'];else if(lp>=60)sig=['L','Long forming'];
     else if(cS&&fin(r.oi24)&&r.oi24>3)sig=['W','Squeeze risk'];else if(cL&&fin(r.oi24)&&r.oi24>3)sig=['W','Flush risk'];
     else if(cS)sig=['W','Shorts crowded'];else if(cL)sig=['W','Longs crowded'];
-    const cap=capOf(r.c),small=r.c!=='BTC'&&(!fin(cap)||cap<S.minCap*1e9);
+    const cap=capOf(r.c),small=r.c!=='BTC'&&!r.hip3&&(!fin(cap)||cap<S.minCap*1e9);
     return {...r,rel,lp,sp,sig,small,crowd:cL||cS,key:bias<0?sp:bias>0?lp:Math.max(lp,sp)};
   });
   let v=scQ?rs.filter(r=>!r.small):rs;
@@ -973,7 +990,7 @@ function scanner(p){
   const miss=sc.rows.filter(r=>r&&(r.missing||r.err)&&!r.auto).map(r=>r.c),hid=scQ?rs.filter(r=>r.small).length:0,na=rs.filter(r=>r.auto).length;
   $('sc-note').textContent=`Long % and Short %: how close each coin is to a setup forming (readiness, not a win rate) · bias ${bias>0?'long':bias<0?'short':'two-way'}${na?` · ${na} added by the spot radar`:''}${hid?` · ${hid} small caps hidden`:''}${miss.length?` · no data on any venue: ${miss.join(', ')}`:''}`;
   const pc=x=>`<td class="${x>=60?'up':x>=40?'':'mu'}"><b>${x}</b></td>`;
-  body.innerHTML=v.length?v.map(r=>`<tr><td>${esc(r.c)}${r.auto?(()=>{const x=RD.find(k=>k.c===r.c),dn=x&&x.dstage==='Breaking down';return ` <span class="q" style="color:var(${dn?'--off':'--on'})" title="${dn?'Spot radar: breaking down':'Spot radar: coiling or breaking out'}">radar ${dn?'↓':'↑'}</span>`})():''}${r.src&&r.src!=='Binance'?` <span class="q">${esc(r.src)}</span>`:''}${r.small?' <span class="q w">small</span>':''}</td>${pc(r.lp)}${pc(r.sp)}<td>${r.sig?`<span class="sig ${r.sig[0]}">${r.sig[1]}</span>`:'<span class="mu">—</span>'}</td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.rel)}">${sg(r.rel,1)}%</td><td class="${cls(r.trend)}">${r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%</td><td class="${cls(r.oi24)}">${sg(r.oi24,1)}%</td><td>${f(r.ls,2)}</td></tr>`).join(''):`<tr><td colspan="10" class="mu">${scF==='setups'?'No setups forming right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
+  body.innerHTML=v.length?v.map(r=>`<tr><td>${esc(r.c)}${r.auto?(()=>{const x=RD.find(k=>k.c===r.c),dn=x&&x.dstage==='Breaking down';return ` <span class="q" style="color:var(${dn?'--off':'--on'})" title="${dn?'Spot radar: breaking down':'Spot radar: coiling or breaking out'}">radar ${dn?'↓':'↑'}</span>`})():''}${r.hip3?' <span class="q">TradFi · Hyperliquid</span>':r.src&&r.src!=='Binance'?` <span class="q">${esc(r.src)}</span>`:''}${r.small?' <span class="q w">small</span>':''}</td>${pc(r.lp)}${pc(r.sp)}<td>${r.sig?`<span class="sig ${r.sig[0]}">${r.sig[1]}</span>`:'<span class="mu">—</span>'}</td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.rel)}">${sg(r.rel,1)}%</td><td class="${cls(r.trend)}">${r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%</td><td class="${cls(r.oi24)}">${sg(r.oi24,1)}%</td><td>${f(r.ls,2)}</td></tr>`).join(''):`<tr><td colspan="10" class="mu">${scF==='setups'?'No setups forming right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
 }
 let RD=[],rdF='quality';
 const radarAuto=()=>RD.filter(r=>r.good&&(r.stage[1]==='co'||r.stage[1]==='br'||r.dstage==='Breaking down')).map(r=>r.c);
