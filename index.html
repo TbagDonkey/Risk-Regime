@@ -941,7 +941,7 @@ function turnAdvice(t){
   const up=t.d>0,side=up?'short':'long',other=up?'Longs':'Shorts';
   return [`No turn building. Trade the regime.`,`One early sign of a ${up?'bullish':'bearish'} turn. No action yet.`,`${up?'Bullish':'Bearish'} turn building. No new ${side}s. Tighten stops on open ${side}s.`,`${up?'Bullish':'Bearish'} turn likely. Take ${side} profits. ${other} only on a 5m/15m div at a POC.`][t.lvl];
 }
-let scF='setups',scQ=true;
+let scF='setups',scQ=true,SCN=[];
 let SORT={sc:{k:'auto',d:-1},wl:{k:'auto',d:-1},rd:{k:'auto',d:-1},xv:{k:'auto',d:-1}};
 try{SORT={...SORT,...JSON.parse(localStorage.getItem('rr.sort')||'{}')}}catch(e){}
 const bad=x=>x===null||x===undefined||(typeof x==='number'&&!Number.isFinite(x));
@@ -981,6 +981,7 @@ function scanner(p){
     const cap=capOf(r.c),small=r.c!=='BTC'&&!r.hip3&&(!fin(cap)||cap<S.minCap*1e9);
     return {...r,rel,lp,sp,sig,small,crowd:cL||cS,key:bias<0?sp:bias>0?lp:Math.max(lp,sp)};
   });
+  SCN=rs;
   let v=scQ?rs.filter(r=>!r.small):rs;
   if(scF==='setups')v=v.filter(r=>r.lp>=60||r.sp>=60);
   if(scF==='crowded')v=v.filter(r=>r.crowd);
@@ -1150,6 +1151,20 @@ function commit(){
   if(sc&&g('sr')&&sc.auto!==ak)delete cache.scan;
   saveLog();drawLog();
 }
+// Snapshot for the background logger (read-only; nothing on the page uses it)
+window.RR_SNAPSHOT=()=>{
+  if(!LAST)return null;const {s,p}=LAST,mk=g('mk'),sc=g('scan'),B=g('btc1h');
+  const V=a=>a.map(r=>({n:r.name,v:r.v,ok:r.ok}));
+  const srcs={};for(const k in cache){const c=cache[k];srcs[k]=c.err&&!c.v?'fail':c.err?'stale':'ok'}
+  const mi=mk?mk.ud.length-1:-1;
+  return {t:Date.now(),btc:B&&B.bars.length?last(B.bars).c:null,
+    perps:{id:p.id,reg:REG_P[p.id][0],ready:p.ready,s1:p.s1,s4:p.s4,st1:p.st1,st4:p.st4,l1:p.l1,l4:p.l4,size:{L:p.size.L,S:p.size.S},
+      turn:{d:p.turn.d,lvl:p.turn.lvl,t1:p.turn.t1,t2:p.turn.t2,t3:p.turn.t3,hits:p.turn.hits,mom:p.turn.mom},crowd:p.crowd.verdict,L1:V(p.L1),H4:V(p.H4)},
+    spot:{id:s.id,reg:REG_S[s.id][0],ready:s.ready,ws:s.ws,ds:s.ds,as:s.as,alt:s.av[0],D:V(s.D),W:V(s.W),A:V(s.A)},
+    rot:mk?{br1h:mk.n?mk.cnt[mi]/mk.n*100:null,br4h:mk.n?mk.c4/mk.n*100:null,share7:mk.share7,share30:mk.share30,ud:mk.ud[mi],ude:mk.ude[mi]}:null,
+    scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank})),
+    srcs};
+};
 function drawLog(){
   const sc=x=>(x>0?'+':'')+x;
   $('log').innerHTML=LOG.length?LOG.slice(0,30).map(e=>{
@@ -1179,7 +1194,7 @@ async function refresh(){
     ]);
     render();commit();
   }finally{
-    clearTimeout(deadline);busy=false;
+    clearTimeout(deadline);busy=false;window.RR_DONE=(window.RR_DONE||0)+1;
     $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   }
 }
