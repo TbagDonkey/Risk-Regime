@@ -34,7 +34,7 @@ small{color:var(--mute)}
 .upd{color:var(--mute);font-size:14px}
 </style>
 <nav class="band top">
-  <div class="tabs" role="tablist"><button role="tab" data-v="perps" aria-selected="true">Perps</button><button role="tab" data-v="spot" aria-selected="false">Spot</button><button role="tab" data-v="radar" aria-selected="false">Spot radar</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-v="perps" aria-selected="true">Perps</button><button role="tab" data-v="spot" aria-selected="false">Spot</button><button role="tab" data-v="radar" aria-selected="false">Spot radar</button><button role="tab" data-v="hunt" aria-selected="false">Hunt</button></div>
   <span class="upd" id="upd">loading…</span>
 </nav>
 
@@ -301,6 +301,55 @@ button.sh[data-dir=asc]::after{content:"↑";opacity:1;color:var(--ink)}
 </section>
 </div>
 
+<div data-view="hunt" hidden>
+<style>
+.stg.wk{background:color-mix(in srgb,var(--pull) 18%,transparent);color:var(--pull)}
+.stg.ig{background:color-mix(in srgb,var(--on) 18%,transparent);color:var(--on)}
+.stg.pd{background:var(--ink);color:var(--bg)}
+.stg.bd{background:color-mix(in srgb,var(--neu) 20%,transparent);color:var(--ink)}
+.q.hot{color:var(--bounce);font-weight:600}.q.nw{color:var(--pull);font-weight:600}
+</style>
+<header class="band rhero">
+  <div>
+    <p class="kick">Hunt · CoinGecko top 500 · early trends before they run</p>
+    <h1 id="h-head">Scanning…</h1>
+    <p class="adv" id="h-ctx">Looks for coins quietly beating BTC, climbing the rankings and coiling near their highs, before the move is obvious.</p>
+    <div class="stages"><div><small>Waking</small><b class="num" id="h-wk">–</b></div><div><small>Igniting</small><b class="num" id="h-ig">–</b></div><div><small>Price discovery</small><b class="num" id="h-pd">–</b></div><div><small>Late</small><b class="num" id="h-ex">–</b></div></div>
+  </div>
+  <div>
+    <div class="card" style="margin-top:0;border-top:4px solid var(--on)">
+      <h3>Top 5 early <small>score /8</small></h3>
+      <ul class="sect" id="h-top"><li><span class="mu">Loading…</span></li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--pull)">
+      <h3>Climbing the rankings <small>places in 7 days</small></h3>
+      <ul class="sect" id="h-climb"><li><span class="mu">Loading…</span></li></ul>
+    </div>
+  </div>
+</header>
+<section class="band" style="padding-top:0">
+  <div class="tblwrap">
+    <div class="tblhead"><h2>Early trend scan</h2><div class="filt" id="hn-f"><button data-f="early" aria-pressed="true">Early</button><button data-f="pd" aria-pressed="false">Price discovery</button><button data-f="climb" aria-pressed="false">Climbers</button><button data-f="all" aria-pressed="false">All</button><button data-q="1" aria-pressed="false">On perps only</button></div></div>
+    <p class="note" id="hn-note" style="margin:0 0 8px">Score out of 8 · tap a column to sort</p>
+    <div class="scroll"><table class="t num"><thead data-t="hn"><tr><th><button class="sh" data-k="c">Coin</button></th><th><button class="sh" data-k="rank">Rank</button></th><th><button class="sh" data-k="early">Score</button></th><th><button class="sh" data-k="stg">Stage</button></th><th><button class="sh" data-k="rel7">7d vs BTC</button></th><th><button class="sh" data-k="rel30">30d vs BTC</button></th><th><button class="sh" data-k="ath">From ATH</button></th><th><button class="sh" data-k="hi7">From 7d high</button></th><th><button class="sh" data-k="tv">Turnover</button></th><th><button class="sh" data-k="nv">Perps</button></th><th>Checks</th><th></th></tr></thead><tbody id="hn-body"><tr><td colspan="12" class="mu">Loading…</td></tr></tbody></table></div>
+    <p class="note" style="margin:10px 0 0">Checks, in order: <b>R</b> beating BTC over 7 and 30 days · <b>A</b> within 25% of its all-time high · <b>K</b> climbing the market-cap rankings this week · <b>V</b> turnover (24h volume ÷ market cap) in the top 20% · <b>L</b> higher lows on the hourly chart, above the 50-hour EMA · <b>C</b> coiling: last 3 days' range under half the week's, holding the upper half, near the 7-day high · <b>T</b> trending on CoinGecko · <b>P</b> perps catalyst: new perp listing this week, or negative funding while price rises.<br>Coins with a score of 5+, not late and listed on your perps venues are added to the perps scanner automatically (tagged <b>hunt</b>) for 4 hours.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="tier">
+    <h2>Hunt protocol</h2>
+    <table class="proto"><tbody>
+      <tr><td>Waking</td><td>Beating BTC with higher lows while nobody's talking about it. Watch it and set an alert at the 7-day high.</td></tr>
+      <tr><td>Igniting</td><td>Tight range near the highs with volume or a ranking climb. The entry zone: take the perps scanner's long setup on the 1H, sized for the regime.</td></tr>
+      <tr><td>Price discovery</td><td>Within 5% of its all-time high, so there are no bagholders overhead. Buy pullbacks to the 1H golden pocket, never the green candle.</td></tr>
+      <tr><td>Late</td><td>Up 80%+ in a week, 30%+ in a day, or 20% above the 50-hour EMA. Don't chase; wait for the first higher low after a pullback.</td></tr>
+      <tr><td>Regime</td><td>In a short-bias perps regime, hunt leaders are the coins you don't short and the first longs when the 1H flips.</td></tr>
+      <tr><td>Spot</td><td>Only coins tagged Spot-grade (≥ your radar market cap, not a meme) go into spot. Everything else is perps only.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+</div>
+
 <style>
 .lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2vw,28px);padding-top:0}
 .lower h3{margin:0 0 10px;font-size:18px;font-weight:600}
@@ -370,6 +419,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
         <div class="two">
           <label>Radar minimum market cap ($bn)<input type="number" name="minCap" min="0" step="0.1"></label>
           <label>Radar minimum 24h volume ($m)<input type="number" name="minVol" min="0" step="5"></label>
+          <label>Hunt minimum 24h volume ($m)<input type="number" name="hVol" min="0" step="1"></label>
         </div>
         <label class="ck"><input type="checkbox" name="memes"> Include meme coins in the spot radar</label>
         <label class="ck"><input type="checkbox" name="notify"> Browser notifications (regime changes, turn alerts, alt gate)</label>
@@ -417,7 +467,7 @@ const PERP_COINS=COINS+' '+TRADFI;
 const OLD_COINS=['BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S','BTC ETH SOL XRP BNB AAVE ADA AIXBT ALGO APT ARB ASTER ATOM AVAX BCH BONK CRV DOGE DOT ENA ETC ETHFI FARTCOIN FIL FLOKI GRASS HBAR HYPE ICP INJ KAITO JTO JUP LDO LINK LIT LTC MON MOODENG NEAR ONDO OP PENDLE PENGU PEPE PNUT POL POPCAT PUMP RENDER SHIB STX SUI S TAO TIA TRUMP TRX UNI VIRTUAL WIF WLD XLM XPL ZEC ZRO']; // earlier defaults: upgrade saved lists that were never customised
 // Personal settings built into this file (filled in by "Save my personal copy"). Empty in the shared version.
 const BAKED=/*BAKED*/{}/*END*/;
-const DEF={tdKey:'',cgKey:'',minCap:1,minVol:50,memes:false,p4On:3,p4Off:-3,p1On:3,p1Off:-3,wOn:2,wOff:-2,dOn:3,dOff:-3,notify:false,perps:PERP_COINS,spot:COINS};
+const DEF={tdKey:'',cgKey:'',minCap:1,minVol:50,hVol:3,memes:false,p4On:3,p4Off:-3,p1On:3,p1Off:-3,wOn:2,wOff:-2,dOn:3,dOff:-3,notify:false,perps:PERP_COINS,spot:COINS};
 let S={...DEF};
 S={...DEF,...BAKED};
 try{S={...S,...JSON.parse(localStorage.getItem('rr.settings')||'{}')}}catch(e){}
@@ -639,12 +689,12 @@ const LOAD={
     const btc=a.find(x=>x.id==='bitcoin');
     const top50=a.filter(isAlt).slice(0,50);
     const share=k=>{const b=pc(btc,k);const v=top50.filter(x=>fin(pc(x,k)));return fin(b)&&v.length?v.filter(x=>pc(x,k)>b).length/v.length*100:null};
-    const coins=a.map(x=>({id:x.id,sym:String(x.symbol).toUpperCase(),name:x.name,rank:x.market_cap_rank,p24:pc(x,'24h'),p7:pc(x,'7d'),p30:pc(x,'30d'),p200:pc(x,'200d'),ath:x.ath_change_percentage,vol:x.total_volume,mcap:x.market_cap,alt:isAlt(x)}));
+    const coins=a.map(x=>({id:x.id,sym:String(x.symbol).toUpperCase(),name:x.name,rank:x.market_cap_rank,p24:pc(x,'24h'),p7:pc(x,'7d'),p30:pc(x,'30d'),p200:pc(x,'200d'),ath:x.ath_change_percentage,vol:x.total_volume,mcap:x.market_cap,alt:isAlt(x),sp:x.sparkline_in_7d&&x.sparkline_in_7d.price,athD:Date.parse(x.ath_date)}));
     return {end,ud,ude:ema(ud,21),cnt,n:top20.length,c4,ud4:last(ud4),ud4e:last(ema(ud4,21)),share7:share('7d'),share30:share('30d'),coins,btc:{p7:pc(btc,'7d'),p30:pc(btc,'30d'),p200:pc(btc,'200d')}};
   }),
   scan:()=>src('scan',15*MIN,async()=>{
     const ve=(await LOAD.venues()).v,V=ve?ve.V:{};
-    const mine=list(S.perps),auto=radarAuto().filter(c=>!mine.includes(c));
+    const mine=list(S.perps),auto=autoAll().filter(c=>!mine.includes(c));
     const rows=await pool([...mine,...auto],5,async c=>{
       const at=V[c]||{};let out=null,used=null;
       for(const v of VENUES){if(!at[v])continue;try{out=await PERP[v](at[v].sym,c);used=v;break}catch(e){}}
@@ -669,7 +719,7 @@ const LOAD={
     const map={};res.forEach(r=>{if(r&&!r.err)map[r.sym]=r});
     return {map,uni:uni.map(x=>({...x,meme:memes.has(x.id),mine:mine.has(x.sym),good:good(x)}))};
   }),
-  mk2:()=>src('mk2',60*MIN,async()=>(await cg('coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=2&price_change_percentage=24h,7d,30d,200d')).map(x=>({id:x.id,sym:String(x.symbol).toUpperCase(),name:x.name,rank:x.market_cap_rank,p7:x.price_change_percentage_7d_in_currency,p30:x.price_change_percentage_30d_in_currency,p200:x.price_change_percentage_200d_in_currency,ath:x.ath_change_percentage,mcap:x.market_cap,vol:x.total_volume}))),
+  mk2:()=>src('mk2',30*MIN,async()=>(await cg('coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=2&sparkline=true&price_change_percentage=24h,7d,30d,200d')).map(x=>({id:x.id,sym:String(x.symbol).toUpperCase(),name:x.name,rank:x.market_cap_rank,p24:x.price_change_percentage_24h_in_currency,p7:x.price_change_percentage_7d_in_currency,p30:x.price_change_percentage_30d_in_currency,p200:x.price_change_percentage_200d_in_currency,ath:x.ath_change_percentage,mcap:x.market_cap,vol:x.total_volume,alt:!STABLE.test(x.symbol)&&!SKIP.test(x.name)&&!SKIP.test(x.id),sp:x.sparkline_in_7d&&x.sparkline_in_7d.price,athD:Date.parse(x.ath_date)}))),
   spy1h:()=>src('spy1h',15*MIN,async()=>{const b=await td('SPY','1h',80);const c=b.map(x=>x.c),e=ema(c,21),e50=ema(c,50);return b.map((x,i)=>({t:x.t,c:x.c,e:e[i],e50:e50[i]}))}),
   jpy:()=>src('jpy',15*MIN,async()=>td('USD/JPY','1h',60)),
   eur1h:()=>src('eur1h',15*MIN,async()=>{const c=(await td('EUR/USD','1h',80)).map(x=>x.c);return {c:last(c),e:last(ema(c,50))}}),
@@ -942,7 +992,7 @@ function turnAdvice(t){
   return [`No turn building. Trade the regime.`,`One early sign of a ${up?'bullish':'bearish'} turn. No action yet.`,`${up?'Bullish':'Bearish'} turn building. No new ${side}s. Tighten stops on open ${side}s.`,`${up?'Bullish':'Bearish'} turn likely. Take ${side} profits. ${other} only on a 5m/15m div at a POC.`][t.lvl];
 }
 let scF='setups',scQ=true,SCN=[];
-let SORT={sc:{k:'auto',d:-1},wl:{k:'auto',d:-1},rd:{k:'auto',d:-1},xv:{k:'auto',d:-1}};
+let SORT={sc:{k:'auto',d:-1},wl:{k:'auto',d:-1},rd:{k:'auto',d:-1},xv:{k:'auto',d:-1},hn:{k:'auto',d:-1}};
 try{SORT={...SORT,...JSON.parse(localStorage.getItem('rr.sort')||'{}')}}catch(e){}
 const bad=x=>x===null||x===undefined||(typeof x==='number'&&!Number.isFinite(x));
 const cmp=(k,d)=>(a,b)=>{const x=a[k],y=b[k];if(bad(x)&&bad(y))return 0;if(bad(x))return 1;if(bad(y))return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*d};
@@ -991,7 +1041,99 @@ function scanner(p){
   const miss=sc.rows.filter(r=>r&&(r.missing||r.err)&&!r.auto).map(r=>r.c),hid=scQ?rs.filter(r=>r.small).length:0,na=rs.filter(r=>r.auto).length;
   $('sc-note').textContent=`Long % and Short %: how close each coin is to a setup forming (readiness, not a win rate) · bias ${bias>0?'long':bias<0?'short':'two-way'}${na?` · ${na} added by the spot radar`:''}${hid?` · ${hid} small caps hidden`:''}${miss.length?` · no data on any venue: ${miss.join(', ')}`:''}`;
   const pc=x=>`<td class="${x>=60?'up':x>=40?'':'mu'}"><b>${x}</b></td>`;
-  body.innerHTML=v.length?v.map(r=>`<tr><td>${esc(r.c)}${r.auto?(()=>{const x=RD.find(k=>k.c===r.c),dn=x&&x.dstage==='Breaking down';return ` <span class="q" style="color:var(${dn?'--off':'--on'})" title="${dn?'Spot radar: breaking down':'Spot radar: coiling or breaking out'}">radar ${dn?'↓':'↑'}</span>`})():''}${r.hip3?' <span class="q">TradFi · Hyperliquid</span>':r.src&&r.src!=='Binance'?` <span class="q">${esc(r.src)}</span>`:''}${r.small?' <span class="q w">small</span>':''}</td>${pc(r.lp)}${pc(r.sp)}<td>${r.sig?`<span class="sig ${r.sig[0]}">${r.sig[1]}</span>`:'<span class="mu">—</span>'}</td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.rel)}">${sg(r.rel,1)}%</td><td class="${cls(r.trend)}">${r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%</td><td class="${cls(r.oi24)}">${sg(r.oi24,1)}%</td><td>${f(r.ls,2)}</td></tr>`).join(''):`<tr><td colspan="10" class="mu">${scF==='setups'?'No setups forming right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
+  body.innerHTML=v.length?v.map(r=>`<tr><td>${esc(r.c)}${r.auto?(()=>{const x=RD.find(k=>k.c===r.c);if(!x||!radarAuto().includes(r.c))return ' <span class="q" style="color:var(--pull)" title="Hunt: early trend">hunt ↑</span>';const dn=x&&x.dstage==='Breaking down';return ` <span class="q" style="color:var(${dn?'--off':'--on'})" title="${dn?'Spot radar: breaking down':'Spot radar: coiling or breaking out'}">radar ${dn?'↓':'↑'}</span>`})():''}${r.hip3?' <span class="q">TradFi · Hyperliquid</span>':r.src&&r.src!=='Binance'?` <span class="q">${esc(r.src)}</span>`:''}${r.small?' <span class="q w">small</span>':''}</td>${pc(r.lp)}${pc(r.sp)}<td>${r.sig?`<span class="sig ${r.sig[0]}">${r.sig[1]}</span>`:'<span class="mu">—</span>'}</td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.rel)}">${sg(r.rel,1)}%</td><td class="${cls(r.trend)}">${r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%</td><td class="${cls(r.oi24)}">${sg(r.oi24,1)}%</td><td>${f(r.ls,2)}</td></tr>`).join(''):`<tr><td colspan="10" class="mu">${scF==='setups'?'No setups forming right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
+}
+
+/* ───────── HUNT: early trends across the CoinGecko top 500 ───────── */
+let HUNT=[],hnF='early',hnP=false,SEEN=null,seenT=0;
+let HKEEP={};try{HKEEP=JSON.parse(localStorage.getItem('rr.hkeep')||'{}')}catch(e){}
+// Remember when each coin first appeared on each perps venue, to flag new listings
+function seenUpd(ve){
+  if(!ve||ve.t===seenT)return;seenT=ve.t;
+  if(!SEEN){try{SEEN=JSON.parse(localStorage.getItem('rr.seen')||'null')}catch(e){}}
+  SEEN=SEEN||{_v:{}};SEEN._v=SEEN._v||{};const now=Date.now();
+  for(const v of VENUES){
+    if(!ve.st[v]||!ve.st[v].ok)continue;const base=!SEEN._v[v];
+    for(const [b,vs] of Object.entries(ve.V)){if(b==='_v'||!vs[v])continue;SEEN[b]=SEEN[b]||{};if(!(v in SEEN[b]))SEEN[b][v]=base?0:now}
+    SEEN._v[v]=1;
+  }
+  try{localStorage.setItem('rr.seen',JSON.stringify(SEEN))}catch(e){}
+}
+const newPerp=b=>{const x=SEEN&&SEEN[b];if(!x)return [];const now=Date.now();return Object.entries(x).filter(([,t])=>t>0&&now-t<7*DAY).map(([v])=>v)};
+const huntAuto=()=>{
+  const now=Date.now();
+  for(const r of HUNT)if(r.early>=5&&!r.late&&r.nv>0)HKEEP[r.c]=now;
+  for(const k in HKEEP)if(now-HKEEP[k]>4*HR)delete HKEEP[k];
+  try{localStorage.setItem('rr.hkeep',JSON.stringify(HKEEP))}catch(e){}
+  return Object.keys(HKEEP).sort((a,b)=>HKEEP[b]-HKEEP[a]).slice(0,10);
+};
+const autoAll=()=>[...new Set([...radarAuto(),...huntAuto()])];
+function huntCompute(){
+  const mk=g('mk');if(!mk)return null;
+  const m2=g('mk2')||[],ve=g('venues'),trS=new Set(g('trend')||[]),memes=new Set(g('memes')||[]);
+  seenUpd(ve);
+  const V=ve?ve.V:{},bc=mk.btc,all=[...mk.coins,...m2].filter(x=>fin(x.mcap)&&x.mcap>0);
+  // rank now vs estimated rank 7 days ago (market cap rewound by the 7-day change)
+  const rnow=new Map(all.slice().sort((a,b)=>b.mcap-a.mcap).map((x,i)=>[x.id,i+1]));
+  const r7=new Map(all.map(x=>({id:x.id,m:fin(x.p7)&&x.p7>-99?x.mcap/(1+x.p7/100):x.mcap})).sort((a,b)=>b.m-a.m).map((x,i)=>[x.id,i+1]));
+  const seen=new Set();
+  const uni=all.filter(x=>{if(!x.alt||seen.has(x.sym))return false;seen.add(x.sym);return fin(x.vol)&&x.vol>=S.hVol*1e6&&Array.isArray(x.sp)&&x.sp.filter(v=>fin(v)).length>=100});
+  const tvs=uni.map(x=>x.vol/x.mcap).sort((a,b)=>a-b);
+  const tvPct=t=>tvs.length?tvs.filter(v=>v<=t).length/tvs.length:0;
+  return uni.map(x=>{
+    const sp=x.sp.filter(v=>fin(v)).slice(-168),c0=last(sp),e50=ema(sp,50);
+    const mx=Math.max(...sp),mn=Math.min(...sp),s72=sp.slice(-72),mx72=Math.max(...s72),mn72=Math.min(...s72);
+    const hi7=pct(c0,mx),ext=pct(c0,last(e50));
+    const coil=mx>mn&&(mx72-mn72)/(mx-mn)<=0.5&&c0>=mn72+0.5*(mx72-mn72)&&hi7>=-6;
+    const n3=Math.floor(sp.length/3),lows=[sp.slice(-n3),sp.slice(-2*n3,-n3),sp.slice(0,-2*n3)].map(a=>Math.min(...a));
+    const rel7=fin(x.p7,bc.p7)?x.p7-bc.p7:null,rel30=fin(x.p30,bc.p30)?x.p30-bc.p30:null;
+    const rk=rnow.get(x.id),climb=r7.get(x.id)-rk,tv=x.vol/x.mcap;
+    const at=V[x.sym]||{},vens=VENUES.filter(v=>at[v]),fs=vens.map(v=>at[v].f).filter(v=>fin(v)),fund=fs.length?avg(fs):null,np=newPerp(x.sym);
+    const C={
+      R:fin(rel7)&&rel7>0&&(fin(rel30)?rel30>0:rel7>5),
+      A:fin(x.ath)&&x.ath>=-25,
+      K:fin(climb)&&climb>=Math.max(5,Math.round(rk*0.08)),
+      V:tvPct(tv)>=0.8,
+      L:lows[0]>lows[1]&&lows[1]>lows[2]&&c0>last(e50),
+      C:coil,
+      T:trS.has(x.sym),
+      P:np.length>0||(fin(fund,x.p7)&&fund<0&&x.p7>0)
+    };
+    const score=Object.values(C).filter(Boolean).length;
+    const late=(fin(x.p7)&&x.p7>80)||(fin(x.p24)&&x.p24>30)||(fin(ext)&&ext>20);
+    const stage=late?[1,'ex','Late']:fin(x.ath)&&x.ath>=-5&&hi7>=-5?[4,'pd','Price discovery']:C.C&&(C.V||C.K||C.R)?[5,'ig','Igniting']:C.R&&(C.L||C.A||C.K)?[3,'wk','Waking']:score>=3?[2,'bd','Building']:[0,'','—'];
+    const meme=memes.has(x.id),spotOk=x.mcap>=S.minCap*1e9&&!meme;
+    const early=Math.max(0,score-(late?3:0));
+    return {c:x.sym,name:x.name,id:x.id,rank:rk,climb,mcap:x.mcap,p7:x.p7,p24:x.p24,rel7,rel30,ath:x.ath,hi7,ext,tv:tv*100,nv:vens.length,vens,fund,np,C,score,early,late,stage,stg:stage[0],meme,spotOk,trend:C.T};
+  });
+}
+function hunt(p){
+  const body=$('hn-body');
+  const H=huntCompute();
+  if(!H){body.innerHTML=`<tr><td colspan="12" class="mu">${esc(why(['mk']))}</td></tr>`;return}
+  HUNT=H;
+  const reg=p&&p.ready?REG_P[p.id]:null;
+  $('h-ctx').textContent=(reg?`Perps: ${reg[0]}. `:'')+(reg&&p.size.L<p.size.S?'Short-bias regime: hunt leaders are the coins not to short, and the first longs when the 1H flips.':'Igniting and price-discovery coins on your venues are fair game for perps longs on a 1H setup.')+(g('mk2')?'':' Loading ranks 251–500…');
+  const cnt=k=>H.filter(r=>r.stage[1]===k).length;
+  $('h-wk').textContent=cnt('wk');$('h-ig').textContent=cnt('ig');$('h-pd').textContent=cnt('pd');$('h-ex').textContent=cnt('ex');
+  const strong=H.filter(r=>r.early>=5&&!r.late);
+  const top=H.filter(r=>!r.late).sort((a,b)=>b.early-a.early||b.stg-a.stg||(b.rel7||0)-(a.rel7||0)).slice(0,5);
+  $('h-head').textContent=strong.length?`${strong.length} early trend${strong.length>1?'s':''} · top: ${top[0].c} (${top[0].early}/8)`:top.length&&top[0].early>=3?`Nothing strong yet · best: ${top[0].c} (${top[0].early}/8)`:'Nothing strong yet';
+  const li=(r,txt,c,tail)=>`<li><span>${esc(r.c)}${r.nv?'':' <span class="q">no perps</span>'}</span><span class="${c}">${txt}</span><span class="mu">${tail}</span></li>`;
+  $('h-top').innerHTML=top.length?top.map(r=>li(r,`${r.early}/8 · ${r.stage[2]}`,'up',`${sg(r.rel7,0)}% vs BTC`)).join(''):'<li><span class="mu">Nothing yet</span></li>';
+  const cl=H.filter(r=>fin(r.climb)&&r.climb>0&&!r.late).sort((a,b)=>b.climb/b.rank-a.climb/a.rank).slice(0,5);
+  $('h-climb').innerHTML=cl.length?cl.map(r=>li(r,`#${r.rank+r.climb} → #${r.rank}`,'up',`${sg(r.p7,0)}% 7d`)).join(''):'<li><span class="mu">No climbers</span></li>';
+  let v=hnP?H.filter(r=>r.nv>0):H;
+  if(hnF==='early')v=v.filter(r=>r.early>=4&&!r.late);
+  if(hnF==='pd')v=v.filter(r=>r.stage[1]==='pd');
+  if(hnF==='climb')v=v.filter(r=>r.C.K);
+  v=v.slice().sort(hnF==='climb'?(a,b)=>b.climb/b.rank-a.climb/a.rank:(a,b)=>b.early-a.early||b.stg-a.stg||(fin(b.rel7)?b.rel7:-1e9)-(fin(a.rel7)?a.rel7:-1e9));
+  if(SORT.hn&&SORT.hn.k!=='auto')v.sort(cmp(SORT.hn.k,SORT.hn.d));
+  sortHead('hn');
+  $('hn-note').textContent=`${H.length} coins scanned (CoinGecko top ${g('mk2')?500:250}, ≥ $${S.hVol}m volume, no stables or wrapped tokens) · score out of 8 · tap a column to sort`;
+  const mine=new Set(list(S.perps));
+  const tags=r=>(r.trend?' <span class="q hot">trending</span>':'')+(r.np.length?` <span class="q nw" title="New perp listing: ${esc(r.np.join(', '))}">new perp</span>`:'')+(r.meme?' <span class="q w">meme</span>':r.spotOk?' <span class="q">spot-grade</span>':'');
+  body.innerHTML=v.length?v.slice(0,150).map(r=>`<tr><td>${esc(r.c)}${tags(r)}</td><td class="mu">${r.rank}${fin(r.climb)&&r.climb>0?` <span class="up">↑${r.climb}</span>`:fin(r.climb)&&r.climb<0?` <span class="dn">↓${-r.climb}</span>`:''}</td><td><b>${r.early}</b></td><td>${r.stage[1]?`<span class="stg ${r.stage[1]}">${r.stage[2]}</span>`:'<span class="mu">—</span>'}</td><td class="${cls(r.rel7)}">${sg(r.rel7,1)}%</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${fin(r.ath)&&r.ath>=-25?'up':'mu'}">${sg(r.ath,0)}%</td><td class="${fin(r.hi7)&&r.hi7>=-3?'up':''}">${sg(r.hi7,1)}%</td><td class="${r.C.V?'up':''}">${f(r.tv,1)}%</td><td>${r.nv?`${r.nv} <span class="q ${fin(r.fund)&&r.fund<0?'nw':''}">${sg(r.fund,3)}%</span>`:'<span class="mu">—</span>'}</td><td class="dots">${'RAKVLCTP'.split('').map(k=>r.C[k]?`<i>${k}</i>`:'·').join('')}</td><td>${r.nv&&!mine.has(r.c)?`<button class="addb" data-perp="${esc(r.c)}">+ Perps</button>`:''}</td></tr>`).join(''):`<tr><td colspan="12" class="mu">${hnF==='early'?'No early trends right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
 }
 let RD=[],rdF='quality';
 const radarAuto=()=>RD.filter(r=>r.good&&(r.stage[1]==='co'||r.stage[1]==='br'||r.dstage==='Breaking down')).map(r=>r.c);
@@ -1060,6 +1202,7 @@ function health(){
   const sc=g('scan'),sr=g('sr'),cov=[];
   if(sc){const by={};let miss=[];sc.rows.forEach(r=>{if(!r)return;if(r.src)by[r.src]=(by[r.src]||0)+1;else if(r.missing)miss.push(r.c)});cov.push(`Perps scanner: ${Object.entries(by).map(([k,n])=>`${k} ${n}`).join(', ')||'none'}${miss.length?` · no data: ${miss.join(', ')}`:''}`)}
   if(sr){const by={};Object.values(sr.map).forEach(m=>{by[m.src]=(by[m.src]||0)+1});const miss=sr.uni.filter(x=>!sr.map[x.sym]).map(x=>x.sym);cov.push(`Spot radar: ${Object.entries(by).map(([k,n])=>`${k} ${n}`).join(', ')}${miss.length?` · no data: ${miss.join(', ')}`:''}`)}
+  if(HUNT.length)cov.push(`Hunt: ${HUNT.length} coins from the top ${g('mk2')?500:250}`);
   $('hl-cov').textContent=cov.join(' · ');
 }
 function watchlist(){
@@ -1123,6 +1266,7 @@ function render0(){
   matrix('s-mx',REG_S,s.id,s.ready,['Weekly on','Neutral','Weekly off'],['Daily off','Neutral','Daily on'],'Rows: weekly tier · Columns: daily tier',-1);
   watchlist();
   radar(p,s);
+  hunt(p);
   health();
   if(p.ready)document.title=(t.lvl>=2?(t.d>0?'↑ ':'↓ '):'')+rp[3]+' · '+(s.ready?rs[3]:'…');
   drawLog();
@@ -1146,8 +1290,9 @@ function commit(){
   let RA={};try{RA=JSON.parse(localStorage.getItem('rr.radar')||'{}')}catch(e){}
   for(const r of RD){if(r.good&&r.stage[1]==='br'&&r.score>=4&&now-(RA[r.c]||0)>24*HR){if(Object.keys(RA).length||LOG.some(e=>e.k==='r'))notify(`Spot radar: ${r.c} breaking out`,`Score ${r.score}/7. Buy the pullback to the golden pocket, sized for the spot regime.`);RA[r.c]=now;LOG.unshift({k:'r',c:r.c,sc:r.score,t:now})}}
   for(const r of RD){const k='die:'+r.c;if(r.mine&&r.dstage==='Breaking down'&&r.die>=4&&now-(RA[k]||0)>24*HR){if(Object.keys(RA).length||LOG.some(e=>e.k==='r'||e.k==='d'))notify(`Spot radar: ${r.c} breaking down`,`Die risk ${r.die}/5. Cut it or stop adding.`);RA[k]=now;LOG.unshift({k:'d',c:r.c,sc:r.die,t:now})}}
+  for(const r of HUNT){const k='hunt:'+r.c;if(r.stage[1]==='ig'&&r.early>=5&&r.nv>0&&now-(RA[k]||0)>24*HR){if(Object.keys(RA).length)notify(`Hunt: ${r.c} igniting`,`Score ${r.early}/8, ${sg(r.rel7,0)}% vs BTC this week. Wait for a 1H long setup in the perps scanner.`);RA[k]=now;LOG.unshift({k:'h',c:r.c,sc:r.early,t:now})}}
   try{localStorage.setItem('rr.radar',JSON.stringify(RA))}catch(e){}
-  const sc=g('scan'),ak=radarAuto().filter(c=>!list(S.perps).includes(c)).sort().join(' ');
+  const sc=g('scan'),ak=autoAll().filter(c=>!list(S.perps).includes(c)).sort().join(' ');
   if(sc&&g('sr')&&sc.auto!==ak)delete cache.scan;
   saveLog();drawLog();
 }
@@ -1163,6 +1308,7 @@ window.RR_SNAPSHOT=()=>{
     spot:{id:s.id,reg:REG_S[s.id][0],ready:s.ready,ws:s.ws,ds:s.ds,as:s.as,alt:s.av[0],D:V(s.D),W:V(s.W),A:V(s.A)},
     rot:mk?{br1h:mk.n?mk.cnt[mi]/mk.n*100:null,br4h:mk.n?mk.c4/mk.n*100:null,share7:mk.share7,share30:mk.share30,ud:mk.ud[mi],ude:mk.ude[mi]}:null,
     scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank})),
+    hunt:HUNT.filter(r=>r.early>=3).sort((a,b)=>b.early-a.early).slice(0,40).map(r=>({c:r.c,rank:r.rank,climb:r.climb,early:r.early,stage:r.stage[2],p24:r.p24,p7:r.p7,rel7:r.rel7,rel30:r.rel30,ath:r.ath,hi7:r.hi7,tv:r.tv,nv:r.nv,fund:r.fund,newPerp:r.np,checks:'RAKVLCTP'.split('').filter(k=>r.C[k]).join('')})),
     srcs};
 };
 function drawLog(){
@@ -1171,6 +1317,7 @@ function drawLog(){
     let dot,txt;
     if(e.k==='turn'){dot=`<span class="dot ring" style="--dc:${turnCol(e.d,e.lvl)}"></span>`;txt=`Perps ${e.d>0?'bullish':'bearish'} turn · ${esc(LVL[e.lvl]||'')} <small class="num">1H ${sc(e.b)}</small>`}
     else if(e.k==='r'){dot=`<span class="dot ring" style="--dc:var(--on)"></span>`;txt=`Spot radar: ${esc(e.c)} breaking out <small class="num">${e.sc}/7</small>`}
+    else if(e.k==='h'){dot=`<span class="dot ring" style="--dc:var(--pull)"></span>`;txt=`Hunt: ${esc(e.c)} igniting <small class="num">${e.sc}/8</small>`}
     else if(e.k==='d'){dot=`<span class="dot ring" style="--dc:var(--off)"></span>`;txt=`Spot radar: ${esc(e.c)} breaking down <small class="num">${e.sc}/5</small>`}
     else if(e.k==='a'){dot=`<span class="dot" style="background:${e.c}"></span>`;txt=`Spot ${esc(e.v)}`}
     else{const R0=(e.k==='p'?REG_P:REG_S)[e.id]||REG_P[4];dot=`<span class="dot" style="background:${R0[1]}"></span>`;txt=`${e.k==='p'?'Perps':'Spot'} ${esc(((e.k==='p'?BIAS_P:BIAS_S)[e.id]||['Neutral'])[0].toLowerCase())}: ${esc(R0[0])} <small class="num">${sc(e.a)} / ${sc(e.b)}</small>`}
@@ -1190,7 +1337,7 @@ async function refresh(){
     await Promise.allSettled([
       ...core.map(one),
       one(LOAD.venues()).then(()=>one(LOAD.scan())),
-      one(LOAD.mk()).then(()=>step(LOAD.trend())).then(()=>step(LOAD.memes())).then(()=>step(LOAD.sr())).then(()=>{const mk=g('mk');if(mk&&list(S.spot).some(c=>!mk.coins.find(k=>k.sym===c)))return step(LOAD.mk2())}).then(()=>step(LOAD.basket())).catch(()=>{})
+      one(LOAD.mk()).then(()=>step(LOAD.trend())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.memes())).then(()=>step(LOAD.sr())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.basket())).catch(()=>{})
     ]);
     render();commit();
   }finally{
@@ -1201,7 +1348,7 @@ async function refresh(){
 
 // tabs
 function show(v){
-  if(v!=='spot'&&v!=='radar')v='perps';
+  if(v!=='spot'&&v!=='radar'&&v!=='hunt')v='perps';
   document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==v});
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
 }
@@ -1214,7 +1361,7 @@ document.querySelectorAll('thead[data-t]').forEach(th=>th.addEventListener('clic
   const b=e.target.closest('.sh');if(!b)return;const t=th.dataset.t,k=b.dataset.k,cur=SORT[t],first=k==='c'?1:-1;
   SORT[t]=cur.k!==k?{k,d:first}:cur.d===first?{k,d:-first}:{k:'auto',d:-1};
   try{localStorage.setItem('rr.sort',JSON.stringify(SORT))}catch(_){}
-  if(LAST){if(t==='sc')scanner(LAST.p);else if(t==='rd')radar(LAST.p,LAST.s);else watchlist()}
+  if(LAST){if(t==='sc')scanner(LAST.p);else if(t==='rd')radar(LAST.p,LAST.s);else if(t==='hn')hunt(LAST.p);else watchlist()}
 }));
 let OPEN={};try{OPEN=JSON.parse(localStorage.getItem('rr.open')||'{}')}catch(e){}
 const saveOpen=()=>{try{localStorage.setItem('rr.open',JSON.stringify(OPEN))}catch(e){}};
@@ -1222,6 +1369,8 @@ document.querySelectorAll('details.tier[data-k]').forEach(d=>{if(OPEN[d.dataset.
 document.querySelectorAll('[data-fold]').forEach(b=>b.addEventListener('click',()=>{const shut=b.dataset.fold==='1';b.closest('[data-view]').querySelectorAll('details.tier').forEach(d=>{d.open=!shut;OPEN[d.dataset.k]=!shut});saveOpen()}));
 
 $('rd-body').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const c=b.dataset.add;if(!list(S.spot).includes(c)){S.spot=(S.spot+' '+c).trim();saveS();if(F.elements.spot)F.elements.spot.value=S.spot;delete cache.sr;b.textContent='Added';b.disabled=true;refresh()}});
+$('hn-f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){hnP=!hnP;b.setAttribute('aria-pressed',String(hnP))}else{hnF=b.dataset.f;$('hn-f').querySelectorAll('button[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}if(LAST)hunt(LAST.p)});
+$('hn-body').addEventListener('click',e=>{const b=e.target.closest('[data-perp]');if(!b)return;const c=b.dataset.perp;if(!list(S.perps).includes(c)){S.perps=(S.perps+' '+c).trim();saveS();if(F.elements.perps)F.elements.perps.value=S.perps;delete cache.scan;b.textContent='Added';b.disabled=true;refresh()}});
 $('rd-f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rdF=b.dataset.f;$('rd-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(LAST)radar(LAST.p,LAST.s)});
 // settings
 const F=$('set');
