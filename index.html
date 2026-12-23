@@ -28,13 +28,14 @@ small{color:var(--mute)}
 
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:0}
-.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-.tabs button{font:600 16px Geist,system-ui,sans-serif;min-height:44px;padding:0 22px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.tabs button{flex:none;white-space:nowrap;font:600 16px Geist,system-ui,sans-serif;min-height:44px;padding:0 22px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:560px){.tabs button{padding:0 13px;font-size:15px}}
 .upd{color:var(--mute);font-size:14px}
 </style>
 <nav class="band top">
-  <div class="tabs" role="tablist"><button role="tab" data-v="perps" aria-selected="true">Perps</button><button role="tab" data-v="spot" aria-selected="false">Spot</button><button role="tab" data-v="radar" aria-selected="false">Spot radar</button><button role="tab" data-v="hunt" aria-selected="false">Hunt</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-v="alts" aria-selected="true">Alts</button><button role="tab" data-v="perps" aria-selected="false">Perps</button><button role="tab" data-v="spot" aria-selected="false">Spot</button><button role="tab" data-v="radar" aria-selected="false">Spot radar</button><button role="tab" data-v="hunt" aria-selected="false">Hunt</button></div>
   <span class="upd" id="upd">loading…</span>
 </nav>
 
@@ -93,7 +94,77 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<div data-view="perps">
+<div data-view="alts">
+<style>
+.stg.pl{background:color-mix(in srgb,var(--on) 18%,transparent);color:var(--on)}
+.stg.sp{background:color-mix(in srgb,var(--pull) 18%,transparent);color:var(--pull)}
+.stg.wt{background:color-mix(in srgb,var(--neu) 20%,transparent);color:var(--ink)}
+.stg.lt{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.stg.wk2{background:color-mix(in srgb,var(--off) 18%,transparent);color:var(--off)}
+.sect li>*{align-self:center}
+[data-view=alts] table.t th:first-child,[data-view=alts] table.t td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+</style>
+<header class="band hero">
+  <div>
+    <p class="kick">Alts · is it an alt market, and which coins?</p>
+    <span class="bias" id="a-bias">…</span>
+    <h1 id="a-head">Reading the alts…</h1>
+    <p class="adv" id="a-adv">Pulling CoinGecko and exchange data. The full board takes about a minute.</p>
+    <div class="size"><div><small>Perps alt longs, per trade</small><b class="num" id="a-L">–</b></div><div><small>Spot alts</small><b id="a-S">–</b></div></div>
+    <ul class="why" id="a-why"></ul>
+    <div class="scale">
+      <div class="sl"><span>Alts vs BTC</span><b class="num" id="arsc">–</b></div>
+      <div class="track"><i class="zone off" id="arzo"></i><i class="zone on" id="arzn"></i><span class="ptr" id="arptr"></span></div>
+      <div class="ticks"><span>Losing to BTC</span><span>Beating BTC</span></div>
+    </div>
+    <div class="scale">
+      <div class="sl"><span>Alts in dollars</span><b class="num" id="aasc">–</b></div>
+      <div class="track"><i class="zone off" id="aazo"></i><i class="zone on" id="aazn"></i><span class="ptr" id="aaptr"></span></div>
+      <div class="ticks"><span>Falling</span><span>Rising</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-top:0;border-top:4px solid var(--on)">
+      <h3>Perps longs <small>long % ≥ 60, all rules met</small></h3>
+      <ul class="sect" id="a-pl"><li><span class="mu">Loading…</span></li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--pull)">
+      <h3><span id="a-spt">Spot shortlist</span> <small>quality coins, send score /7</small></h3>
+      <ul class="sect" id="a-sp"><li><span class="mu">Loading…</span></li></ul>
+    </div>
+    <div class="card">
+      <h3>Back off if <span class="pill n" id="a-bv">–</span></h3>
+      <div class="kv" id="a-back"></div>
+    </div>
+  </div>
+</header>
+<section class="band" style="padding-top:0">
+  <div class="tblwrap">
+    <div class="tblhead"><h2>Alt board</h2><div class="filt" id="al-f"><button data-f="best" aria-pressed="true">Best</button><button data-f="pl" aria-pressed="false">Perps longs</button><button data-f="sp" aria-pressed="false">Spot shortlist</button><button data-f="weak" aria-pressed="false">Weak</button><button data-f="all" aria-pressed="false">All</button><button data-q="1" aria-pressed="true">Hide small caps</button></div></div>
+    <p class="note" id="al-note" style="margin:0 0 8px">Your perps coins, spot radar and hunt in one list.</p>
+    <div class="scroll"><table class="t num"><thead data-t="al"><tr><th><button class="sh" data-k="c">Coin</button></th><th><button class="sh" data-k="ord">Call</button></th><th><button class="sh" data-k="n">Checks</button></th><th><button class="sh" data-k="d24">24h</button></th><th><button class="sh" data-k="p7">7d in $</button></th><th><button class="sh" data-k="rel7">7d vs BTC</button></th><th><button class="sh" data-k="rel30">30d vs BTC</button></th><th><button class="sh" data-k="trend">4H trend</button></th><th><button class="sh" data-k="lp">Long %</button></th><th><button class="sh" data-k="f">Funding /8h</button></th><th><button class="sh" data-k="die">Die risk</button></th></tr></thead><tbody id="al-body"><tr><td colspan="11" class="mu">Loading…</td></tr></tbody></table></div>
+    <p class="note" style="margin:10px 0 0">Checks, in order: <b>W</b> beating BTC over 7 days · <b>M</b> beating BTC over 30 days · <b>D</b> up in dollars over 7 days · <b>T</b> 4H trend up · <b>S</b> long setup at 60% or more · <b>E</b> not extended. A missing check can also mean no data.<br><b>Perps long</b> = W, T, S and E all met, longs not crowded and die risk under 3. It's a setup forming, not an entry: still wait for the LTF div at the golden pocket. <b>Spot</b> = quality coin on the radar, send score 4+, die risk 2 or less, beating BTC over 30 and 90 days, not extended. <b>Watch</b> = 4 or more checks. <b>Too late</b> = already run. <b>Weak</b> = die risk 3+, or losing to BTC over 7 and 30 days with the 4H trend down.</p>
+  </div>
+</section>
+<main class="band tiers">
+  <details class="tier" data-k="ar" open><summary><h2>Alts vs BTC <span class="st" id="arst">–</span></h2><p class="meta" id="armeta">Is money moving from BTC into alts?</p></summary><div id="arrows"></div></details>
+  <details class="tier" data-k="aa" open><summary><h2>Alts in dollars <span class="st" id="aast">–</span></h2><p class="meta" id="aameta">Are alts actually going up?</p></summary><div id="aarows"></div></details>
+</main>
+<section class="band" style="padding-top:0">
+  <div class="tier">
+    <h2>Alts protocol</h2>
+    <table class="proto"><tbody>
+      <tr><td>Both on</td><td>Alts beating BTC and rising. Leaders first, on pullbacks.</td></tr>
+      <tr><td>Beating BTC, falling</td><td>They're only losing less than BTC. You can beat BTC and still lose money, so wait.</td></tr>
+      <tr><td>Rising, not beating BTC</td><td>BTC is doing the lifting. Strongest majors only.</td></tr>
+      <tr><td>Total risk</td><td>Alts move together. Five longs at 0.5R is close to one 2.5R bet, so set a total cap before the first trade.</td></tr>
+      <tr><td>Perps vs spot</td><td>Memes and small caps are perps only. Spot is for radar quality coins.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+</div>
+
+<div data-view="perps" hidden>
 <header class="band hero">
   <div>
     <p class="kick">Perps regime · 4H × 1H · intraday</p>
@@ -102,6 +173,7 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
     <p class="adv" id="p-adv">Pulling data from Binance, Coinbase, Deribit, CoinGecko and Twelve Data. The full picture takes about 30 seconds.</p>
     <div class="size"><div><small>Longs</small><b class="num" id="p-L">–</b></div><div><small>Shorts</small><b class="num" id="p-S">–</b></div></div>
     <ul class="why" id="p-why"></ul>
+    <p class="alt" id="p-rot" style="font-size:15px">Rotation loading…</p>
     <div class="turn" id="turn">
       <div class="tt"><b id="tlab">Turn watch</b><span class="tl" id="tlvl">Waiting</span></div>
       <div class="lights"><span id="t1">Score momentum</span><span id="t2">Fast inputs</span><span id="t3">Divergence</span></div>
@@ -232,6 +304,15 @@ button.sh[data-dir=asc]::after{content:"↑";opacity:1;color:var(--ink)}
     <p class="note" style="margin:6px 0">Spot follows the weekly tier first, daily second. Accumulate states mean DCA plus adding at golden-pocket levels. Cash states mean a small fixed DCA into BTC/ETH at most. Alts only when the alt gate says go, and only coins that are beating BTC.</p>
   </details>
 </main>
+<section class="band" style="padding-top:0">
+  <div class="tblwrap">
+    <div class="tblhead"><h2>Market map · <span id="ix-head">loading…</span></h2><span class="pill n" id="ix-v">–</span></div>
+    <p class="note" id="ix-adv" style="margin:0 0 8px">Where money is flowing, from your TradingView index list.</p>
+    <div class="lights" id="ix-lad" style="--tc:var(--on);margin:0 0 10px"></div>
+    <div class="scroll"><table class="t num"><thead><tr><th>Index</th><th>Level</th><th>24h</th><th>7d</th><th>1H</th><th>4H</th><th>Read</th></tr></thead><tbody id="ix-body"><tr><td colspan="7" class="mu">Loading…</td></tr></tbody></table></div>
+    <p class="note" style="margin:10px 0 0">Info only: these don't change the regime scores. Arrows show the trend vs EMA21; green means that move is good for risk. Rotation reads the 4H: stables gaining while the market shrinks = de-risking · BTC.D up = BTC leads · ETH.D up with TOTAL2 = ETH rotation · OTHERS.D up with TOTAL3 = alt season. Levels come from CoinGecko's global figures and trends from the top 250 coins, so small differences from TradingView are normal. Gold is PAXG. VVIX/OTHERS is in the TradingView version only.</p>
+  </div>
+</section>
 <section class="band" style="padding-top:0">
   <div class="tblwrap">
     <div class="tblhead"><h2>Spot watchlist</h2><span class="note">Tap a column to sort · tap again to reverse · third tap resets</span></div>
@@ -422,7 +503,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
           <label>Hunt minimum 24h volume ($m)<input type="number" name="hVol" min="0" step="1"></label>
         </div>
         <label class="ck"><input type="checkbox" name="memes"> Include meme coins in the spot radar</label>
-        <label class="ck"><input type="checkbox" name="notify"> Browser notifications (regime changes, turn alerts, alt gate)</label>
+        <label class="ck"><input type="checkbox" name="notify"> Browser notifications (regime changes, turn alerts, alt gate, rotation)</label>
         <div class="btns"><button type="button" id="savebtn">Save</button><button type="button" class="ghost" id="now">Refresh all now</button><span class="note" id="saved"></span></div>
       </form>
       <div class="card">
@@ -439,7 +520,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
       <p class="note" id="hl-cov" style="margin:8px 0 0"></p>
     </div>
     <p class="note">Perps size is in R per trade: the cell's base size, capped by the spot regime (bearish spot caps longs at 0.5R, bullish spot caps shorts), halved on the crowded side, and halved on the regime side when the turn watch says Turning.</p>
-    <p class="note">Stand-ins: SPY for ES futures, EUR/USD for DXY, QQQ for NDX, SPY realised vol if VIX isn't on your Twelve Data plan. USDT.D and BTC dominance are built from coin baskets, so levels differ from TradingView but trends match.</p>
+    <p class="note">Stand-ins: SPY for ES futures, EUR/USD for DXY, QQQ for NDX, SPY realised vol if VIX isn't on your Twelve Data plan. USDT.D and BTC dominance are built from coin baskets, so levels differ from TradingView but trends match. The market map's TOTAL, TOTAL2, TOTAL3, OTHERS and dominance trends come from the CoinGecko top 250, with levels from CoinGecko's global figures; gold is PAXG.</p>
   </div>
 </section>
 
@@ -677,6 +758,18 @@ const LOAD={
     }
     if(!usdt)throw new Error('USDT missing from CoinGecko');
     const ud=usdt.map((v,i)=>v/tot[i]*100);
+    // Index series for the market map (hourly, last 7 days): TOTAL, TOTAL2, TOTAL3, OTHERS, dominances, ratios
+    const byId=new Map(rows.map(x=>[x.id,x]));
+    const ser=x=>x.sparkline_in_7d.price.slice(-n).map(v=>x.market_cap*v/x.current_price);
+    const top10=new Set(a.filter(x=>x.market_cap>0).slice(0,10).map(x=>x.id));
+    const T2=new Array(n).fill(0),T3=new Array(n).fill(0),OT=new Array(n).fill(0);
+    for(const x of rows){const m=ser(x);m.forEach((v,i)=>{if(x.id!=='bitcoin'){T2[i]+=v;if(x.id!=='ethereum')T3[i]+=v}if(!top10.has(x.id))OT[i]+=v})}
+    const sm=id=>byId.has(id)?ser(byId.get(id)):null,btcM=sm('bitcoin'),usdcM=sm('usd-coin');
+    const btcX=byId.get('bitcoin'),btcP=btcX?btcX.sparkline_in_7d.price.slice(-n):null;
+    const gx=byId.get('pax-gold')||byId.get('tether-gold'),goldP=gx?gx.sparkline_in_7d.price.slice(-n):null;
+    const dm=s=>s?s.map((v,i)=>v/tot[i]*100):null;
+    const idx={TOTAL:tot,TOTAL2:T2,TOTAL3:T3,OTHERS:OT,'OTHERS.D':OT.map((v,i)=>v/tot[i]*100),'OTHERS/BTC':btcP?OT.map((v,i)=>v/btcP[i]):null,'BTC.D':dm(btcM),'ETH.D':dm(sm('ethereum')),'SOL.D':dm(sm('solana')),'USDT.D':ud,'USDT.D+USDC.D':usdcM?ud.map((v,i)=>v+usdcM[i]/tot[i]*100):null,'BTC/GOLD':btcM&&goldP?btcM.map((v,i)=>v/goldP[i]):null};
+    const top10cap=a.filter(x=>x.market_cap>0).slice(0,10).reduce((s,x)=>s+x.market_cap,0);
     const isAlt=x=>x.id!=='bitcoin'&&!STABLE.test(x.symbol)&&!SKIP.test(x.name)&&!SKIP.test(x.id);
     const top20=rows.filter(isAlt).filter(x=>{const p=x.sparkline_in_7d.price;return Math.max(...p)/Math.min(...p)>1.02}).slice(0,20);
     const cnt=new Array(n).fill(0);let c4=0;
@@ -690,8 +783,9 @@ const LOAD={
     const top50=a.filter(isAlt).slice(0,50);
     const share=k=>{const b=pc(btc,k);const v=top50.filter(x=>fin(pc(x,k)));return fin(b)&&v.length?v.filter(x=>pc(x,k)>b).length/v.length*100:null};
     const coins=a.map(x=>({id:x.id,sym:String(x.symbol).toUpperCase(),name:x.name,rank:x.market_cap_rank,p24:pc(x,'24h'),p7:pc(x,'7d'),p30:pc(x,'30d'),p200:pc(x,'200d'),ath:x.ath_change_percentage,vol:x.total_volume,mcap:x.market_cap,alt:isAlt(x),sp:x.sparkline_in_7d&&x.sparkline_in_7d.price,athD:Date.parse(x.ath_date)}));
-    return {end,ud,ude:ema(ud,21),cnt,n:top20.length,c4,ud4:last(ud4),ud4e:last(ema(ud4,21)),share7:share('7d'),share30:share('30d'),coins,btc:{p7:pc(btc,'7d'),p30:pc(btc,'30d'),p200:pc(btc,'200d')}};
+    return {end,ud,ude:ema(ud,21),cnt,n:top20.length,c4,ud4:last(ud4),ud4e:last(ema(ud4,21)),share7:share('7d'),share30:share('30d'),coins,btc:{p7:pc(btc,'7d'),p30:pc(btc,'30d'),p200:pc(btc,'200d')},idx,top10cap,btcCap:btcX?btcX.market_cap:null,btcPx:btcX?btcX.current_price:null,goldPx:gx?gx.current_price:null};
   }),
+  glob:()=>src('glob',10*MIN,async()=>{const r=await cg('global');const d=r&&r.data;if(!d||!d.total_market_cap)throw new Error('No global data');return {tot:d.total_market_cap.usd,pc:d.market_cap_percentage||{}}}),
   scan:()=>src('scan',15*MIN,async()=>{
     const ve=(await LOAD.venues()).v,V=ve?ve.V:{};
     const mine=list(S.perps),auto=autoAll().filter(c=>!mine.includes(c));
@@ -864,6 +958,58 @@ function altGate(){
   return A;
 }
 
+/* ───────── MARKET MAP: your TradingView index list + rotation stage (info only, not scored) ───────── */
+// [key, description, polarity (+1 rising = risk-on, -1 rising = risk-off, 0 = BTC-led), unit]
+const IDX=[['TOTAL','Total crypto market cap',1,'$'],['TOTAL2','excl. BTC',1,'$'],['TOTAL3','excl. BTC and ETH',1,'$'],['OTHERS','excl. top 10',1,'$'],['OTHERS.D','OTHERS dominance',1,'%'],['OTHERS/BTC','OTHERS ÷ BTC price',1,'x'],['BTC.D','BTC dominance',0,'%'],['ETH.D','ETH dominance',1,'%'],['SOL.D','SOL dominance',1,'%'],['USDT.D','USDT dominance',-1,'%'],['USDT.D+USDC.D','Stablecoin dominance',-1,'%'],['BTC/GOLD','BTC market cap ÷ gold',1,'x'],['DXY','Dollar · EUR/USD stand-in',-1,'fx']];
+// Same stage logic as the Pine version: [name, colour, advice, short tag]
+const ROT={
+  0:['De-risking · into stables','var(--off)','Stablecoin share rising while the market shrinks. Cash wins; alts bleed hardest.','Alts off'],
+  1:['BTC leads','var(--pull)','Money is going into BTC first. Trade BTC and the strongest majors; most alts lag.','BTC only'],
+  2:['BTC holding · alts bleeding','var(--bounce)','BTC dominance rising in a falling market. No alt longs.','Alts off'],
+  3:['Alts rotating','var(--on)','BTC dominance falling with alts rising. Leaders in the scanner first.','Alts on'],
+  4:['Rotating into ETH','var(--on)','ETH taking share from BTC. Usually the first step before a wider alt move.','Alts on'],
+  5:['Alt season · small caps running','var(--on)','Money is flowing past the majors into small caps. Hunt and scanner longs are live.','Alts on'],
+  6:['Mixed','var(--neu)','No clear rotation on the 4H.','Mixed']
+};
+function idxCompute(){
+  const mk=g('mk'),gl=g('glob'),I={};
+  if(mk&&mk.idx){
+    const P=gl&&gl.pc?gl.pc:{},T=gl?gl.tot:null;
+    const ot=fin(T,mk.top10cap)?T-mk.top10cap:null;
+    const lv={TOTAL:T,TOTAL2:fin(T,P.btc)?T*(1-P.btc/100):null,TOTAL3:fin(T,P.btc,P.eth)?T*(1-(P.btc+P.eth)/100):null,OTHERS:ot,'OTHERS.D':fin(ot,T)?ot/T*100:null,'OTHERS/BTC':fin(ot,mk.btcPx)?ot/mk.btcPx:null,'BTC.D':P.btc,'ETH.D':P.eth,'SOL.D':P.sol,'USDT.D':P.usdt,'USDT.D+USDC.D':fin(P.usdt,P.usdc)?P.usdt+P.usdc:null,'BTC/GOLD':fin(mk.btcCap,mk.goldPx)?mk.btcCap/mk.goldPx:null};
+    for(const [k] of IDX){
+      const s=mk.idx[k];if(!s||s.length<30||!s.every(v=>fin(v)))continue;
+      const N=s.length,c0=last(s),s4=s.filter((_,i)=>(N-1-i)%4===0);
+      I[k]={lvl:fin(lv[k])?lv[k]:c0,ch24:N>24?pct(c0,s[N-25]):null,ch7:pct(c0,s[0]),up1:c0>last(ema(s,21)),up4:last(s4)>last(ema(s4,21))};
+    }
+  }
+  const e1=g('eur1h'),ed=g('eur');
+  if(e1&&fin(e1.c,e1.e))I.DXY={lvl:e1.c,ch24:null,ch7:null,up1:e1.c<e1.e,up4:ed&&fin(ed.c,ed.e)?ed.c<ed.e:null};
+  const u=k=>I[k]?I[k].up4:null;
+  const id=!I.TOTAL?6:u('USDT.D+USDC.D')===true&&u('TOTAL')===false?0:u('BTC.D')===true&&u('TOTAL')===true?1:u('BTC.D')===true?2:u('OTHERS.D')===true&&u('TOTAL3')===true?5:u('ETH.D')===true&&u('TOTAL2')===true?4:u('TOTAL3')===true?3:6;
+  return {I,id};
+}
+const big=v=>!fin(v)?'—':Math.abs(v)>=1e12?f(v/1e12,3)+'T':Math.abs(v)>=1e9?f(v/1e9,1)+'B':Math.abs(v)>=1e6?f(v/1e6,3)+'M':f(v,3);
+const ixv=(u,v)=>u==='%'?f(v,2)+'%':u==='fx'?f(v,4):big(v);
+function marketMap(X){
+  const r=ROT[X.id],body=$('ix-body');
+  $('ix-v').textContent=r[3];$('ix-v').style.cssText=`background:${r[1]};color:#fff`;
+  $('ix-head').textContent=r[0];$('ix-head').style.color=r[1];
+  $('ix-adv').textContent=r[2];
+  const lad=[['Stables','USDT.D+USDC.D'],['BTC','BTC.D'],['ETH','ETH.D'],['SOL','SOL.D'],['Small caps','OTHERS.D']];
+  $('ix-lad').innerHTML=lad.map(([n,k])=>{const x=X.I[k];return `<span class="${x&&x.up4?'lit':''}">${n} ${x?(x.up4?'gaining':'losing'):'—'}</span>`}).join('');
+  $('p-rot').innerHTML=X.I.TOTAL?`<b style="color:${r[1]}">Rotation: ${esc(r[0])}</b> · ${esc(r[2])}`:'Rotation loading…';
+  if(!Object.keys(X.I).length){body.innerHTML=`<tr><td colspan="7" class="mu">${esc(why(['mk']))}</td></tr>`;return}
+  const ar=(up,pol)=>up===null||up===undefined?'<span class="mu">—</span>':`<span class="${pol===0?'':(up?1:-1)*pol>0?'up':'dn'}">${up?'▲':'▼'}</span>`;
+  const cc=(v,pol)=>!fin(v)?'mu':pol===0?'':cls(v*pol);
+  body.innerHTML=IDX.map(([k,name,pol,u])=>{
+    const x=X.I[k];
+    if(!x)return `<tr><td>${esc(k)} <span class="q">${esc(name)}</span></td><td colspan="6" class="mu" style="text-align:left">${k==='DXY'?'Needs a Twelve Data key':'No data'}</td></tr>`;
+    const rd=x.up4===null?['na','n/a']:pol===0?['nu',x.up4?'BTC-led':'Alts free']:(x.up4?1:-1)*pol>0?['on','On']:['off','Off'];
+    return `<tr><td>${esc(k)} <span class="q">${esc(name)}</span></td><td>${ixv(u,x.lvl)}</td><td class="${cc(x.ch24,pol)}">${fin(x.ch24)?sg(x.ch24,2)+'%':'—'}</td><td class="${cc(x.ch7,pol)}">${fin(x.ch7)?sg(x.ch7,1)+'%':'—'}</td><td>${ar(x.up1,pol)}</td><td>${ar(x.up4,pol)}</td><td><span class="chip ${rd[0]}">${rd[1]}</span></td></tr>`;
+  }).join('');
+}
+
 /* ───────── Regime tables ───────── */
 // [name, colour, advice, short label, [long R, short R]]
 const REG_P={
@@ -992,7 +1138,7 @@ function turnAdvice(t){
   return [`No turn building. Trade the regime.`,`One early sign of a ${up?'bullish':'bearish'} turn. No action yet.`,`${up?'Bullish':'Bearish'} turn building. No new ${side}s. Tighten stops on open ${side}s.`,`${up?'Bullish':'Bearish'} turn likely. Take ${side} profits. ${other} only on a 5m/15m div at a POC.`][t.lvl];
 }
 let scF='setups',scQ=true,SCN=[];
-let SORT={sc:{k:'auto',d:-1},wl:{k:'auto',d:-1},rd:{k:'auto',d:-1},xv:{k:'auto',d:-1},hn:{k:'auto',d:-1}};
+let SORT={sc:{k:'auto',d:-1},wl:{k:'auto',d:-1},rd:{k:'auto',d:-1},xv:{k:'auto',d:-1},hn:{k:'auto',d:-1},al:{k:'auto',d:-1}};
 try{SORT={...SORT,...JSON.parse(localStorage.getItem('rr.sort')||'{}')}}catch(e){}
 const bad=x=>x===null||x===undefined||(typeof x==='number'&&!Number.isFinite(x));
 const cmp=(k,d)=>(a,b)=>{const x=a[k],y=b[k];if(bad(x)&&bad(y))return 0;if(bad(x))return 1;if(bad(y))return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*d};
@@ -1194,7 +1340,7 @@ function health(){
   const rows=[],ve=g('venues');
   const row=(name,ok,txt)=>rows.push(`<span class="k">${esc(name)}</span><span class="num">${esc(txt)}</span><span class="pill ${ok===true?'s':ok===false?'l':'n'}">${ok===true?'OK':ok===false?'Failed':'—'}</span>`);
   for(const k of VENUES){const st=ve&&ve.st[k];row(`${k} perps`,st?st.ok:null,st?(st.ok?`${st.n} markets`:st.err):why(['venues']))}
-  const core=[['Binance spot charts','btc1h'],['Coinbase','cb'],['Deribit DVOL','dvol'],['CoinGecko','mk'],['Twelve Data (macro)','spy1h']];
+  const core=[['Binance spot charts','btc1h'],['Coinbase','cb'],['Deribit DVOL','dvol'],['CoinGecko','mk'],['CoinGecko global','glob'],['Twelve Data (macro)','spy1h']];
   for(const [n,k] of core){const c=cache[k];row(n,c?(c.v&&!c.err?true:c.err?false:null):null,c?(c.err?c.err:'Live'):'Loading…')}
   $('hl-rows').innerHTML=rows.join('');
   const bad=rows.filter(r=>r.includes('pill l')).length;
@@ -1223,10 +1369,114 @@ function watchlist(){
   body.innerHTML=rows.map(r=>r.miss?`<tr><td>${esc(r.c)}</td><td colspan="6" class="mu" style="text-align:left">Not in CoinGecko's top 500</td></tr>`:`<tr><td>${esc(r.c)}</td><td class="mu">${fin(r.rank)?r.rank:'—'}</td><td class="${cls(r.r7)}">${sg(r.r7,1)}%</td><td class="${cls(r.r30)}">${sg(r.r30,1)}%</td><td class="${cls(r.r200)}">${sg(r.r200,0)}%</td><td class="mu">${sg(r.ath,0)}%</td><td class="${r.s[0]}">${r.s[1]}</td></tr>`).join('');
 }
 
+/* ───────── ALTS tab: merges the scanner, radar and hunt; adds no new alerts ───────── */
+let ALT=[],alF='best',alQ=true;
+function altTide(x){
+  const V=[],D=[],mk=g('mk'),eb=g('ethbtc4h'),I=x.I;
+  const bd=I['BTC.D'],t3=I.TOTAL3,ot=I.OTHERS;
+  R(V,'BTC dominance','Top 250 coins · 4H vs EMA21',['mk'],bd,bd&&bd.up4?-1:1,bd&&`${bd.up4?'Rising':'Falling'} · ${f(bd.lvl,1)}%`);
+  R(V,'ETH/BTC','Binance 4H vs EMA21',['ethbtc4h'],eb&&fin(eb.c,eb.e),eb&&eb.c>eb.e?1:-1,eb&&`${f(eb.c,5)} vs ${f(eb.e,5)}`);
+  const s7=mk?mk.share7:null,s30=mk?mk.share30:null;
+  R(V,'Alts beating BTC · 7 days','Top 50 alts',['mk'],fin(s7),s7>=60?1:s7<=40?-1:0,`${f(s7,0)}%`);
+  R(V,'Alts beating BTC · 30 days','Top 50 alts',['mk'],fin(s30),s30>=60?1:s30<=40?-1:0,`${f(s30,0)}%`);
+  const ix=(n,src,k)=>R(D,n,src,['mk'],k,k&&k.up4?1:-1,k&&`${k.up4?'Rising':'Falling'} · ${sg(k.ch24,1)}% 24h`);
+  ix('TOTAL3','Alts excl. ETH · 4H vs EMA21',t3);ix('OTHERS','Excl. top 10 · 4H vs EMA21',ot);
+  const ok=mk&&mk.n>=10,b4=ok?mk.c4/mk.n*100:null,b1=ok?last(mk.cnt)/mk.n*100:null;
+  R(D,'Alt breadth · 4H','Top 20 alts above EMA21',['mk'],ok,b4>=60?1:b4<=40?-1:0,`${f(b4,0)}%`);
+  R(D,'Alt breadth · 1H','Top 20 alts above EMA21',['mk'],ok,b1>=60?1:b1<=40?-1:0,`${f(b1,0)}%`);
+  const vs=sum(V),ds=sum(D);
+  return {V,D,vs,ds,v:st(vs,2,-2),d:st(ds,2,-2),b4,ready:live(V)>=3&&live(D)>=3};
+}
+// key: alts vs BTC state, alts in dollars state → [pill, headline, colour, advice]
+const TIDE={
+  '1,1':['Alts on','Alts on · buy leaders on pullbacks','var(--on)','Alts are beating BTC and rising. Take the leaders below, on a pullback.'],
+  '1,0':['Rotating','Rotating · leaders only','var(--pull)','Money is moving into alts but the group isn\'t trending yet. Only the strongest coins.'],
+  '1,-1':['Losing less than BTC','Alts falling · wait','var(--bounce)','Alts are beating BTC only because they\'re falling less. Build the list and wait for alts to rise in dollars.'],
+  '0,1':['Rising','Alts rising · be selective','var(--pull)','Alts are going up but not clearly beating BTC. Only coins that are.'],
+  '0,0':['Mixed','Mixed · best setups only','var(--neu)','No clear alt move either way.'],
+  '0,-1':['Falling','Alts falling · wait','var(--off)','Most alts are in 4H downtrends. No rush.'],
+  '-1,1':['BTC leading','BTC leading · majors only','var(--neu)','Alts are rising but BTC is rising faster. Strongest majors at most.'],
+  '-1,0':['Alts lagging','Alts lagging · stand aside','var(--bounce)','Money prefers BTC. Most alts will lag.'],
+  '-1,-1':['Alts off','Alts off','var(--off)','Alts are falling and losing to BTC. Stay out of alt longs.']
+};
+function altRows(){
+  const mk=g('mk'),bc=mk?mk.btc:{},M={},by={},trad=new Set(list(TRADFI)),memes=new Set(g('memes')||[]);
+  if(mk)for(const x of [...mk.coins,...(g('mk2')||[])])if(!M[x.sym])M[x.sym]=x;
+  const add=(k,o)=>{by[k]={...(by[k]||{}),...o}};
+  for(const r of HUNT)if(r.early>=4||r.late)add(r.c,{hu:r});
+  for(const r of RD)add(r.c,{rd:r});
+  for(const r of SCN)add(r.c,{sc:r});
+  return Object.entries(by).filter(([c,o])=>c!=='BTC'&&!trad.has(c)&&!(M[c]&&!M[c].alt)&&!(o.sc&&o.sc.hip3&&!M[c])).map(([c,{sc,rd,hu}])=>{
+    const m=M[c],p7=m&&fin(m.p7)?m.p7:sc?sc.r7:null;
+    const rel7=m&&fin(m.p7,bc.p7)?m.p7-bc.p7:sc?sc.rel:null,rel30=rd&&fin(rd.rel30)?rd.rel30:m&&fin(m.p30,bc.p30)?m.p30-bc.p30:null;
+    const late=!!((hu&&hu.late)||(rd&&rd.stage[1]==='ex')||(sc&&fin(sc.ext)&&sc.ext>20)||(m&&((fin(m.p24)&&m.p24>30)||(fin(m.p7)&&m.p7>80))));
+    const die=rd&&!rd.noData?rd.die:null,trend=sc?sc.trend:null,lp=sc?sc.lp:null;
+    const longCrowd=!!(sc&&((fin(sc.f)&&sc.f>0.03)||(fin(sc.ls)&&sc.ls>2.5)));
+    const C={W:fin(rel7)&&rel7>0,M:fin(rel30)&&rel30>0,D:fin(p7)&&p7>0,T:trend>0,S:lp>=60,E:!late};
+    const n=Object.values(C).filter(Boolean).length;
+    const pl=C.W&&C.T&&C.S&&C.E&&!longCrowd&&!(die>=3);
+    const sp=!!(rd&&rd.good&&!rd.noData&&rd.score>=4&&rd.die<=2&&!late&&fin(rd.rel30,rd.rel90)&&rd.rel30>0&&rd.rel90>0);
+    const weak=die>=3||(fin(rel7,rel30)&&rel7<0&&rel30<0&&trend<0);
+    const mcap=m?m.mcap:null;
+    const ord=pl&&sp?6:pl?5:sp?4:late?1:weak?0:n>=4?3:2;
+    return {c,rd,pl,sp,late,weak,ord,n,C,p7,rel7,rel30,trend,lp,die,longCrowd,f:sc?sc.f:null,d24:sc&&fin(sc.d24)?sc.d24:m?m.p24:null,small:!fin(mcap)||mcap<S.minCap*1e9,meme:!!(m&&memes.has(m.id)),mine:!!(rd&&rd.mine),perp:!!sc};
+  });
+}
+function alts(p,s,x){
+  const T=altTide(x),k=TIDE[T.v+','+T.d],bear=[0,1,2,3].includes(s.id);
+  let L=p.size.L,sz=bear?(s.as>=2?'Small':'None'):s.as>=2?'Normal':s.as<=-2?'None':'Small';const wy=[];
+  if(T.ready&&p.ready&&s.ready){
+    if(bear)wy.push('Spot regime is bearish, so '+(L>0.5?'':'perps longs are capped at 0.5R and ')+'spot alts are small at most');
+    if(T.d<0){if(L>0.25){L=0.25;wy.push('Alts are falling in dollars, so alt longs are cut to 0.25R')}if(sz!=='None'){sz='Wait';wy.push('Spot alts wait until alts rise in dollars')}}
+    else if(T.v<0&&L>0.25){L=0.25;wy.push('Alts are losing to BTC, so alt longs are cut to 0.25R')}
+  }
+  // back-off conditions
+  const mk=g('mk'),B=[
+    ['Alt gate (daily) says no',live(s.A)>=2?s.as<=-2:null],
+    ['Money going into stables',x.I.TOTAL?x.id===0:null],
+    ['BTC up in share, alts bleeding',x.I.TOTAL?x.id===2:null],
+    ['4H breadth 40% or less',fin(T.b4)?T.b4<=40:null],
+    ['Perps bearish turn · Turning',p.ready?p.turn.d<0&&p.turn.lvl>=3:null]];
+  const hit=B.filter(b=>b[1]===true).length,known=B.some(b=>b[1]!==null);
+  const good=T.v+T.d>0&&T.d>=0,short=p.ready&&p.size.L<p.size.S,why1=B.find(b=>b[1]===true);
+  if(short)wy.push('Perps regime leans short, so longs are scalps only');
+  if(hit&&good&&L>0.25){L=0.25;wy.push('A back-off condition is triggered, so alt longs are cut to 0.25R')}
+  if(T.ready){
+    const hold=good&&(hit||short);
+    $('a-bias').textContent=k[0];$('a-bias').style.setProperty('--bc',k[2]);$('a-head').textContent=hold?k[0]+' · hold off':k[1];$('a-head').style.setProperty('--rc',hold?'var(--bounce)':k[2]);$('a-adv').textContent=hold?(hit?`The alt move is there, but a back-off condition is triggered: ${why1[0].charAt(0).toLowerCase()+why1[0].slice(1)}.`:'The alt move is there, but the perps regime leans short. Wait for it to turn before buying leaders.'):k[3];
+  }else if(cache.mk&&cache.mk.err){$('a-bias').textContent='No data';$('a-head').textContent='No alt data yet';$('a-adv').textContent='CoinGecko: '+cache.mk.err+'. It retries by itself.'}
+  $('a-L').textContent=T.ready&&p.ready?L+'R':'–';$('a-S').textContent=T.ready&&s.ready?sz:'–';
+  $('a-why').innerHTML=wy.map(w=>`<li>${esc(w)}</li>`).join('');
+  scale('ar',T.vs,2,-2,4);scale('aa',T.ds,2,-2,4);
+  tier('ar',T.V,T.v,T.vs,live(T.V),'Rotation');tier('aa',T.D,T.d,T.ds,live(T.D),'Direction');
+  $('arst').textContent=T.v>0?'Beating BTC':T.v<0?'Losing to BTC':'Even';$('aast').textContent=T.d>0?'Rising':T.d<0?'Falling':'Flat';
+  $('a-bv').textContent=!known?'–':hit?`${hit} triggered`:'All clear';$('a-bv').className='pill '+(!known?'n':hit?'l':'s');
+  $('a-back').innerHTML=B.map(([n,v])=>`<span class="k">${n}</span><span></span><span class="pill ${v===null?'n':v?'l':'s'}">${v===null?'—':v?'Triggered':'Clear'}</span>`).join('');
+  // board
+  ALT=altRows();
+  const body=$('al-body'),src2=ALT.length>0;
+  sortHead('al');
+  if(!src2){for(const i of ['a-pl','a-sp'])$(i).innerHTML=`<li><span class="mu">${esc(why(['mk']))}</span></li>`;body.innerHTML=`<tr><td colspan="11" class="mu">${esc(why(['mk']))}</td></tr>`;return}
+  const li=(r,t,c,z)=>`<li><span>${esc(r.c)}${r.meme?' <span class="q w">meme</span>':r.small?' <span class="q w">small</span>':''}</span><span class="${c}">${t}</span><span class="mu">${z}</span></li>`;
+  const by=(a,b)=>b.n-a.n||(fin(b.rel7)?b.rel7:-1e9)-(fin(a.rel7)?a.rel7:-1e9);
+  const vis=ALT.filter(r=>!alQ||!r.small);
+  const pl=vis.filter(r=>r.pl).sort((a,b)=>b.lp-a.lp||by(a,b)),spl=vis.filter(r=>r.sp).sort((a,b)=>b.rd.score-a.rd.score||by(a,b));
+  $('a-pl').innerHTML=pl.length?pl.slice(0,5).map(r=>li(r,`Long ${r.lp}%`,'up',`${sg(r.rel7,1)}% vs BTC 7d`)).join(''):`<li><span class="mu">${g('scan')?'None right now. That is a valid answer.':esc(why(['scan']))}</span></li>`;
+  $('a-spt').textContent=sz==='Wait'||sz==='None'?'Spot shopping list · not yet':'Spot shortlist';
+  $('a-sp').innerHTML=spl.length?spl.slice(0,5).map(r=>li(r,`${r.rd.score}/7 · ${r.rd.stage[2]}`,'up',`${sg(r.rel30,0)}% vs BTC 30d`)).join(''):`<li><span class="mu">${g('sr')?'None right now. That is a valid answer.':esc(why(['sr']))}</span></li>`;
+  let v=alF==='pl'?vis.filter(r=>r.pl):alF==='sp'?vis.filter(r=>r.sp):alF==='weak'?vis.filter(r=>r.weak):alF==='best'?vis.filter(r=>r.ord>=3):vis;
+  v=v.slice().sort(alF==='weak'?(a,b)=>(b.die||0)-(a.die||0)||(a.rel30||0)-(b.rel30||0):(a,b)=>b.ord-a.ord||by(a,b));
+  if(SORT.al&&SORT.al.k!=='auto')v.sort(cmp(SORT.al.k,SORT.al.d));
+  const hid=alQ?ALT.filter(r=>r.small).length:0,wait=[['perps scanner','scan'],['spot radar','sr']].filter(z=>!g(z[1])).map(z=>z[0]);
+  $('al-note').textContent=`${ALT.length} alts from your perps coins, spot radar and hunt`+(hid?` · ${hid} small caps hidden`:'')+(wait.length?` · still loading: ${wait.join(', ')}`:'')+' · tap a column to sort';
+  const tag=r=>r.ord===6?'<span class="stg pl">Perps long</span> <span class="stg sp">Spot</span>':r.ord===5?'<span class="stg pl">Perps long</span>':r.ord===4?'<span class="stg sp">Spot</span>':r.ord===1?'<span class="stg lt">Too late</span>':r.ord===0?'<span class="stg wk2">Weak</span>':r.ord===3?'<span class="stg wt">Watch</span>':'<span class="mu">—</span>';
+  body.innerHTML=v.length?v.slice(0,150).map(r=>`<tr><td>${r.mine?'★ ':''}${esc(r.c)}${r.meme?' <span class="q w">meme</span>':r.small?' <span class="q w">small</span>':''}${r.perp?'':' <span class="q">not in scanner</span>'}</td><td>${tag(r)}</td><td><b>${r.n}/6</b> <span class="dots">${Object.keys(r.C).map(q=>r.C[q]?`<i>${q}</i>`:'·').join('')}</span></td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.p7)}">${sg(r.p7,1)}%</td><td class="${cls(r.rel7)}">${sg(r.rel7,1)}%</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${cls(r.trend)}">${r.trend===null?'—':r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${r.lp>=60?'up':'mu'}">${fin(r.lp)?r.lp:'—'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%${r.longCrowd?' <span class="q w">crowded</span>':''}</td><td class="${r.die>=3?'dn':'mu'}">${fin(r.die)?r.die+'/5':'—'}</td></tr>`).join(''):`<tr><td colspan="11" class="mu">${alF==='best'||alF==='pl'||alF==='sp'?'Nothing passes right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
+}
+
 let LAST=null;
 function render(){try{render0()}catch(e){console.error('render',e);const u=$('upd');if(u)u.textContent='Display error: '+e.message}}
 function render0(){
-  const s=spotCompute(),p=perpsCompute(s),t=p.turn;LAST={s,p};
+  const s=spotCompute(),p=perpsCompute(s),t=p.turn,x=idxCompute();LAST={s,p,x};
   // perps
   const rp=REG_P[p.id];
   if(p.ready){$('p-bias').textContent=BIAS_P[p.id][0];$('p-bias').style.setProperty('--bc',BIAS_P[p.id][1]);$('p-reg').textContent=rp[0];$('p-reg').style.setProperty('--rc',rp[1]);$('p-adv').textContent=rp[2];$('p-L').textContent=p.size.L+'R';$('p-S').textContent=p.size.S+'R'}
@@ -1255,6 +1505,7 @@ function render0(){
   $('vo-v').textContent=vl[1];$('vo-v').className='pill '+vl[0];
   $('vo-rows').innerHTML=`<span class="k">BTC implied vol (DVOL)</span><span class="num">${f(dl&&dl.v,1)}</span><span></span><span class="k">BTC 1H ATR</span><span class="num">${f(atr,2)}%</span><span></span><span class="k">Typical stop (1.5× ATR)</span><span class="num">${fin(atr)?f(atr*1.5,2)+'%':'—'}</span><span></span><span class="k" style="grid-column:1/-1">${vl[1]==='High'?'High volatility: lower leverage and wider stops for the same R.':vl[1]==='Low'?'Low volatility: expect a breakout; tight stops get run.':'Normal volatility.'}</span>`;
   scanner(p);
+  marketMap(x);
   // spot
   const rs=REG_S[s.id];
   if(s.ready){$('s-bias').textContent=BIAS_S[s.id][0];$('s-bias').style.setProperty('--bc',BIAS_S[s.id][1]);$('s-reg').textContent=rs[0];$('s-reg').style.setProperty('--rc',rs[1]);$('s-adv').textContent=rs[2]}
@@ -1267,6 +1518,7 @@ function render0(){
   watchlist();
   radar(p,s);
   hunt(p);
+  alts(p,s,x);
   health();
   if(p.ready)document.title=(t.lvl>=2?(t.d>0?'↑ ':'↓ '):'')+rp[3]+' · '+(s.ready?rs[3]:'…');
   drawLog();
@@ -1279,6 +1531,8 @@ function commit(){
   if(p.ready){const l=lastOf('p');if(!l||l.id!==p.id){LOG.unshift({k:'p',id:p.id,t:now,a:p.s4,b:p.s1});if(l)notify(`Perps ${BIAS_P[p.id][0].toLowerCase()}: ${REG_P[p.id][0]}`,REG_P[p.id][2])}}
   if(s.ready){const l=lastOf('s');if(!l||l.id!==s.id){LOG.unshift({k:'s',id:s.id,t:now,a:s.ws,b:s.ds});if(l)notify(`Spot ${BIAS_S[s.id][0].toLowerCase()}: ${REG_S[s.id][0]}`,REG_S[s.id][2])}
     const la=lastOf('a');if(!la||la.v!==s.av[0]){LOG.unshift({k:'a',v:s.av[0],c:s.av[1],t:now});if(la)notify(s.av[0],s.av[2])}}
+  const X=LAST.x;
+  if(X&&Object.keys(X.I).length>=8){const l=lastOf('x');if(!l||l.id!==X.id){LOG.unshift({k:'x',id:X.id,t:now});if(l)notify(`Rotation: ${ROT[X.id][0]}`,ROT[X.id][2])}}
   const t=p.turn;
   if(p.ready){
     const key=t.d+':'+t.lvl,prev=TS.at[key]||0;
@@ -1293,7 +1547,7 @@ function commit(){
   for(const r of HUNT){const k='hunt:'+r.c;if(r.stage[1]==='ig'&&r.early>=5&&r.nv>0&&now-(RA[k]||0)>24*HR){if(Object.keys(RA).length)notify(`Hunt: ${r.c} igniting`,`Score ${r.early}/8, ${sg(r.rel7,0)}% vs BTC this week. Wait for a 1H long setup in the perps scanner.`);RA[k]=now;LOG.unshift({k:'h',c:r.c,sc:r.early,t:now})}}
   try{localStorage.setItem('rr.radar',JSON.stringify(RA))}catch(e){}
   const sc=g('scan'),ak=autoAll().filter(c=>!list(S.perps).includes(c)).sort().join(' ');
-  if(sc&&g('sr')&&sc.auto!==ak)delete cache.scan;
+  if(sc&&g('sr')&&sc.auto!==ak)cache.scan.t=0; // refetch next cycle, keep showing the old rows until then
   saveLog();drawLog();
 }
 // Snapshot for the background logger (read-only; nothing on the page uses it)
@@ -1307,6 +1561,7 @@ window.RR_SNAPSHOT=()=>{
       turn:{d:p.turn.d,lvl:p.turn.lvl,t1:p.turn.t1,t2:p.turn.t2,t3:p.turn.t3,hits:p.turn.hits,mom:p.turn.mom},crowd:p.crowd.verdict,L1:V(p.L1),H4:V(p.H4)},
     spot:{id:s.id,reg:REG_S[s.id][0],ready:s.ready,ws:s.ws,ds:s.ds,as:s.as,alt:s.av[0],D:V(s.D),W:V(s.W),A:V(s.A)},
     rot:mk?{br1h:mk.n?mk.cnt[mi]/mk.n*100:null,br4h:mk.n?mk.c4/mk.n*100:null,share7:mk.share7,share30:mk.share30,ud:mk.ud[mi],ude:mk.ude[mi]}:null,
+    rotation:LAST.x?{id:LAST.x.id,stage:ROT[LAST.x.id][0],idx:Object.fromEntries(Object.entries(LAST.x.I).map(([k,x])=>[k,{lvl:x.lvl,ch24:x.ch24,ch7:x.ch7,up1:x.up1,up4:x.up4}]))}:null,
     scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank})),
     hunt:HUNT.filter(r=>r.early>=3).sort((a,b)=>b.early-a.early).slice(0,40).map(r=>({c:r.c,rank:r.rank,climb:r.climb,early:r.early,stage:r.stage[2],p24:r.p24,p7:r.p7,rel7:r.rel7,rel30:r.rel30,ath:r.ath,hi7:r.hi7,tv:r.tv,nv:r.nv,fund:r.fund,newPerp:r.np,checks:'RAKVLCTP'.split('').filter(k=>r.C[k]).join('')})),
     srcs};
@@ -1320,6 +1575,7 @@ function drawLog(){
     else if(e.k==='h'){dot=`<span class="dot ring" style="--dc:var(--pull)"></span>`;txt=`Hunt: ${esc(e.c)} igniting <small class="num">${e.sc}/8</small>`}
     else if(e.k==='d'){dot=`<span class="dot ring" style="--dc:var(--off)"></span>`;txt=`Spot radar: ${esc(e.c)} breaking down <small class="num">${e.sc}/5</small>`}
     else if(e.k==='a'){dot=`<span class="dot" style="background:${e.c}"></span>`;txt=`Spot ${esc(e.v)}`}
+    else if(e.k==='x'){const R0=ROT[e.id]||ROT[6];dot=`<span class="dot" style="background:${R0[1]}"></span>`;txt=`Rotation: ${esc(R0[0])}`}
     else{const R0=(e.k==='p'?REG_P:REG_S)[e.id]||REG_P[4];dot=`<span class="dot" style="background:${R0[1]}"></span>`;txt=`${e.k==='p'?'Perps':'Spot'} ${esc(((e.k==='p'?BIAS_P:BIAS_S)[e.id]||['Neutral'])[0].toLowerCase())}: ${esc(R0[0])} <small class="num">${sc(e.a)} / ${sc(e.b)}</small>`}
     return `<li><time>${esc(fmtT(e.t))}</time>${dot}<span>${txt}</span></li>`;
   }).join(''):'<li><span class="note">Changes are logged here while this page is open. Rings are turn alerts.</span></li>';
@@ -1337,7 +1593,7 @@ async function refresh(){
     await Promise.allSettled([
       ...core.map(one),
       one(LOAD.venues()).then(()=>one(LOAD.scan())),
-      one(LOAD.mk()).then(()=>step(LOAD.trend())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.memes())).then(()=>step(LOAD.sr())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.basket())).catch(()=>{})
+      one(LOAD.mk()).then(()=>step(LOAD.glob())).then(()=>step(LOAD.trend())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.memes())).then(()=>step(LOAD.sr())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.basket())).catch(()=>{})
     ]);
     render();commit();
   }finally{
@@ -1348,7 +1604,7 @@ async function refresh(){
 
 // tabs
 function show(v){
-  if(v!=='spot'&&v!=='radar'&&v!=='hunt')v='perps';
+  if(!['perps','spot','radar','hunt'].includes(v))v='alts';
   document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==v});
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
 }
@@ -1361,7 +1617,7 @@ document.querySelectorAll('thead[data-t]').forEach(th=>th.addEventListener('clic
   const b=e.target.closest('.sh');if(!b)return;const t=th.dataset.t,k=b.dataset.k,cur=SORT[t],first=k==='c'?1:-1;
   SORT[t]=cur.k!==k?{k,d:first}:cur.d===first?{k,d:-first}:{k:'auto',d:-1};
   try{localStorage.setItem('rr.sort',JSON.stringify(SORT))}catch(_){}
-  if(LAST){if(t==='sc')scanner(LAST.p);else if(t==='rd')radar(LAST.p,LAST.s);else if(t==='hn')hunt(LAST.p);else watchlist()}
+  if(LAST){if(t==='sc')scanner(LAST.p);else if(t==='rd')radar(LAST.p,LAST.s);else if(t==='hn')hunt(LAST.p);else if(t==='al')alts(LAST.p,LAST.s,LAST.x);else watchlist()}
 }));
 let OPEN={};try{OPEN=JSON.parse(localStorage.getItem('rr.open')||'{}')}catch(e){}
 const saveOpen=()=>{try{localStorage.setItem('rr.open',JSON.stringify(OPEN))}catch(e){}};
@@ -1372,6 +1628,7 @@ $('rd-body').addEventListener('click',e=>{const b=e.target.closest('[data-add]')
 $('hn-f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){hnP=!hnP;b.setAttribute('aria-pressed',String(hnP))}else{hnF=b.dataset.f;$('hn-f').querySelectorAll('button[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}if(LAST)hunt(LAST.p)});
 $('hn-body').addEventListener('click',e=>{const b=e.target.closest('[data-perp]');if(!b)return;const c=b.dataset.perp;if(!list(S.perps).includes(c)){S.perps=(S.perps+' '+c).trim();saveS();if(F.elements.perps)F.elements.perps.value=S.perps;delete cache.scan;b.textContent='Added';b.disabled=true;refresh()}});
 $('rd-f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rdF=b.dataset.f;$('rd-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(LAST)radar(LAST.p,LAST.s)});
+$('al-f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){alQ=!alQ;b.setAttribute('aria-pressed',String(alQ))}else{alF=b.dataset.f;$('al-f').querySelectorAll('button[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}if(LAST)alts(LAST.p,LAST.s,LAST.x)});
 // settings
 const F=$('set');
 for(const k of Object.keys(DEF)){const el=F.elements[k];if(!el)continue;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]}
@@ -1381,7 +1638,7 @@ if(!STORE)$('store-warn').hidden=false;
 function saveSettings(){
   for(const k of Object.keys(DEF)){const el=F.elements[k];if(!el)continue;S[k]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value!==''&&Number.isFinite(+el.value)?+el.value:DEF[k]):el.value.trim()}
   saveS();
-  for(const k of ['spy1h','jpy','eur1h','eur','qqq','vix','mk','basket','scan','sr'])delete cache[k];
+  for(const k of ['spy1h','jpy','eur1h','eur','qqq','vix','mk','glob','basket','scan','sr'])delete cache[k];
   const tail=S.tdKey?` · Twelve Data key ending ${S.tdKey.slice(-4)}`:'';
   $('saved').textContent=(STORE?'Saved':'Saved for this session only')+tail+' · checking…';
   setTimeout(()=>{const c=cache.spy1h;$('saved').textContent=(STORE?'Saved':'Saved for this session only')+tail+(c?(c.err?` · Twelve Data: ${c.err}`:' · Twelve Data working ✓'):'')},20000);
