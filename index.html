@@ -312,7 +312,7 @@ button.sh[data-dir=asc]::after{content:"↑";opacity:1;color:var(--ink)}
   <details class="tier" data-k="sd" open><summary><h2>Daily tier <span class="st" id="sdst">–</span></h2><p class="meta" id="sdmeta">Daily closed bars</p></summary><div id="sdrows"></div></details>
   <details class="tier" data-k="sa" open><summary><h2>Alt gate <span class="st" id="sast">–</span></h2><p class="meta" id="sameta">Is money rotating from BTC into alts?</p></summary><div id="sarows"></div></details>
   <details class="tier" data-k="proto" open><summary><h2>Spot protocol</h2></summary>
-    <p class="note" style="margin:6px 0">Spot follows the weekly tier first, daily second. Accumulate states mean DCA plus adding at golden-pocket levels. Cash states mean a small fixed DCA into BTC/ETH at most. Alts only when the alt gate says go, and only coins that are beating BTC.</p>
+    <p class="note" style="margin:6px 0">Spot follows the weekly tier first, daily second. Accumulate states mean DCA plus adding at golden-pocket levels. Cash states mean a small fixed DCA into BTC/ETH at most. Alts: only coins with their own daily line green, and none while BTC's is red. The alt gate shows rotation for information.</p>
   </details>
 </main>
 <section class="band" style="padding-top:0">
@@ -1081,10 +1081,10 @@ function spotCompute(){
   const id=(wst+1)*3+(dst+1);
   const bear=[0,1,2,3].includes(id);
   let av;
-  if(bear)av=as>=2?['Alts: leaders only, small','var(--bounce)','Money is rotating into alts but the market is bearish. Only coins beating BTC, small size.']:['Alts: no','var(--off)','Bearish market and no rotation into alts. Stay in BTC/ETH or stables.'];
-  else if(as>=2)av=['Alts: go','var(--on)','Money is rotating into alts. Buy the leaders on dips.'];
-  else if(as<=-2)av=['Alts: no','var(--off)','Money is flowing to BTC. Alts will likely keep underperforming.'];
-  else av=['Alts: selective','var(--neu)','No clear rotation. Only coins already beating BTC.'];
+  if(bear)av=as>=2?['alt rotation: yes, bear market','var(--bounce)','Money is rotating into alts in a bearish market.']:['alt rotation: no','var(--off)','No clear move from BTC into alts, in a bearish market.'];
+  else if(as>=2)av=['alt rotation: yes','var(--on)','Money is rotating from BTC into alts.'];
+  else if(as<=-2)av=['alt rotation: no','var(--off)','Money is flowing to BTC.'];
+  else av=['alt rotation: unclear','var(--neu)','No clear rotation.'];
   return {D,W,A,ds,ws,as,dst,wst,id,av,ready:live(D)>=4&&live(W)>=3};
 }
 
@@ -1481,6 +1481,7 @@ function alts(p,s,x){
     $('a-bias').textContent=k[0];$('a-bias').style.setProperty('--bc',k[2]);$('a-head').textContent=hold?k[0]+' · hold off':k[1];$('a-head').style.setProperty('--rc',hold?'var(--bounce)':k[2]);$('a-adv').textContent=hold?(hit?`The alt move is there, but a back-off condition is triggered: ${why1[0].charAt(0).toLowerCase()+why1[0].slice(1)}.`:'The alt move is there, but the perps regime leans short. Wait for it to turn before buying leaders.'):k[3];
   }else if(cache.mk&&cache.mk.err){$('a-bias').textContent='No data';$('a-head').textContent='No alt data yet';$('a-adv').textContent='CoinGecko: '+cache.mk.err+'. It retries by itself.'}
   $('a-L').textContent=T.ready&&p.ready?L+'R':'–';$('a-S').textContent=s.ready?sz:'–';
+  $('s-alt').innerHTML=s.ready&&bl?`<b style="color:${sz==='None'?'var(--off)':sz==='Small'?'var(--bounce)':'var(--on)'}">Spot alts: ${sz.toLowerCase()}</b> · ${sz==='None'?'BTC\'s daily line is red, so no new ones.':'Only coins with their own daily line green. See the Alts tab.'} Rotation: ${esc(s.av[2].charAt(0).toLowerCase()+s.av[2].slice(1))}`:'Spot alts loading…';
   $('a-why').innerHTML=wy.map(w=>`<li>${esc(w)}</li>`).join('');
   scale('ar',T.vs,2,-2,4);scale('aa',T.ds,2,-2,4);
   tier('ar',T.V,T.v,T.vs,live(T.V),'Rotation');tier('aa',T.D,T.d,T.ds,live(T.D),'Direction');
@@ -1559,10 +1560,9 @@ function render0(){
   // spot
   const rs=REG_S[s.id];
   if(s.ready){$('s-bias').textContent=BIAS_S[s.id][0];$('s-bias').style.setProperty('--bc',BIAS_S[s.id][1]);$('s-reg').textContent=rs[0];$('s-reg').style.setProperty('--rc',rs[1]);$('s-adv').textContent=rs[2]}
-  $('s-alt').innerHTML=`<b style="color:${s.av[1]}">${esc(s.av[0])}</b> · ${esc(s.av[2])}`;
   scale('sw',s.ws,S.wOn,S.wOff,6);scale('sd',s.ds,S.dOn,S.dOff,8);
   tier('sw',s.W,s.wst,s.ws,live(s.W),'Weekly closes');tier('sd',s.D,s.dst,s.ds,live(s.D),'Daily closed bars');
-  $('sarows').innerHTML=rows(s.A);$('sast').textContent=s.as>=2?'Go':s.as<=-2?'No':'Selective';$('sast').style.background=s.as>=2?'var(--on)':s.as<=-2?'var(--off)':'var(--neu)';
+  $('sarows').innerHTML=rows(s.A);$('sast').textContent=s.as>=2?'Rotating':s.as<=-2?'No rotation':'Unclear';$('sast').style.background=s.as>=2?'var(--on)':s.as<=-2?'var(--off)':'var(--neu)';
   $('sameta').textContent=`Score ${s.as>0?'+':''}${s.as} of ±4 · ${live(s.A)} of 4 inputs live`;
   matrix('s-mx',REG_S,s.id,s.ready,['Weekly on','Neutral','Weekly off'],['Daily off','Neutral','Daily on'],'Rows: weekly tier · Columns: daily tier',-1);
   watchlist();
@@ -1581,7 +1581,7 @@ function commit(){
   const lastOf=k=>LOG.find(e=>e.k===k);
   if(p.ready){const l=lastOf('p');if(!l||l.id!==p.id){LOG.unshift({k:'p',id:p.id,t:now,a:p.s4,b:p.s1});if(l)notify(`Perps ${BIAS_P[p.id][0].toLowerCase()}: ${REG_P[p.id][0]}`,REG_P[p.id][2])}}
   if(s.ready){const l=lastOf('s');if(!l||l.id!==s.id){LOG.unshift({k:'s',id:s.id,t:now,a:s.ws,b:s.ds});if(l)notify(`Spot ${BIAS_S[s.id][0].toLowerCase()}: ${REG_S[s.id][0]}`,REG_S[s.id][2])}
-    const la=lastOf('a');if(!la||la.v!==s.av[0]){LOG.unshift({k:'a',v:s.av[0],c:s.av[1],t:now});if(la)notify(s.av[0],s.av[2])}}
+    const la=lastOf('a');if(!la||la.v!==s.av[0]){LOG.unshift({k:'a',v:s.av[0],c:s.av[1],t:now});if(la)notify(s.av[0].charAt(0).toUpperCase()+s.av[0].slice(1),s.av[2])}}
   const X=LAST.x;
   if(X&&Object.keys(X.I).length>=8){const l=lastOf('x');if(!l||l.id!==X.id){LOG.unshift({k:'x',id:X.id,t:now});if(l)notify(`Rotation: ${ROT[X.id][0]}`,ROT[X.id][2])}}
   const t=p.turn;
