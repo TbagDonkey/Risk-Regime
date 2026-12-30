@@ -1659,7 +1659,7 @@ window.RR_SNAPSHOT=()=>{
     rotation:LAST.x?{id:LAST.x.id,stage:ROT[LAST.x.id][0],idx:Object.fromEntries(Object.entries(LAST.x.I).map(([k,x])=>[k,{lvl:x.lvl,ch24:x.ch24,ch7:x.ch7,up1:x.up1,up4:x.up4}]))}:null,
     scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank,px:r.px,atr:r.atr})),
     lines:Object.fromEntries(Object.entries((g('sr')||{map:{}}).map).filter(([,m])=>m.line).map(([c,m])=>[c,m.line.k])),
-    alts:ALT.filter(r=>r.pl||r.sp).map(r=>({c:r.c,pl:r.pl,sp:r.sp,n:r.n,line:r.lk,rel7:r.rel7,rel30:r.rel30,die:r.die})),early:EARLY.map(x=>({c:x.c,days:x.days,risk:x.risk,hi30:x.hi30,rel7:x.rel7,volR:x.volR,spot:x.spot,meme:x.meme})),next:NEXT.map(x=>x.c),altL:$('a-L').textContent,altS:$('a-S').textContent,stab:g('stab')?g('stab').g:null,
+    alts:ALT.filter(r=>r.pl||r.sp).map(r=>({c:r.c,pl:r.pl,sp:r.sp,n:r.n,line:r.lk,rel7:r.rel7,rel30:r.rel30,die:r.die})),early:EARLY.map(x=>({c:x.c,days:x.days,risk:x.risk,stop:x.stop,hi30:x.hi30,rel7:x.rel7,volR:x.volR,spot:x.spot,meme:x.meme})),next:NEXT.map(x=>x.c),altL:$('a-L').textContent,altS:$('a-S').textContent,stab:g('stab')?g('stab').g:null,
     hunt:HUNT.filter(r=>r.early>=3).sort((a,b)=>b.early-a.early).slice(0,40).map(r=>({c:r.c,rank:r.rank,climb:r.climb,early:r.early,stage:r.stage[2],p24:r.p24,p7:r.p7,rel7:r.rel7,rel30:r.rel30,ath:r.ath,hi7:r.hi7,tv:r.tv,nv:r.nv,fund:r.fund,newPerp:r.np,checks:'RAKVLCTP'.split('').filter(k=>r.C[k]).join('')})),
     srcs};
 };
