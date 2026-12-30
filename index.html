@@ -127,7 +127,14 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
     </div>
   </div>
   <div>
-    <div class="card" style="margin-top:0;border-top:4px solid var(--on)">
+    <div class="card" style="margin-top:0;border-top:4px solid var(--warn)">
+      <h3>Getting strong early <span class="pill n" id="ea-v">–</span></h3>
+      <p class="note" id="ea-n" style="margin:0 0 6px"></p>
+      <ul class="sect" id="ea-l"><li><span class="mu">Loading…</span></li></ul>
+      <h3 style="margin-top:14px">Next up <small>near its high, line not green yet</small></h3>
+      <ul class="sect" id="ea-w"><li><span class="mu">Loading…</span></li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--on)">
       <h3>Perps longs <small>long % ≥ 60, all rules met</small></h3>
       <ul class="sect" id="a-pl"><li><span class="mu">Loading…</span></li></ul>
     </div>
@@ -160,6 +167,8 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
       <tr><td>Both on</td><td>Alts beating BTC and rising. Leaders first, on pullbacks.</td></tr>
       <tr><td>Beating BTC, falling</td><td>They're only losing less than BTC. You can beat BTC and still lose money, so wait.</td></tr>
       <tr><td>Rising, not beating BTC</td><td>BTC is doing the lifting. Still fine for longs.</td></tr>
+      <tr><td>Getting strong early</td><td>Daily line turned green in the last 5 days, within 5% of the 30-day high, not extended. Buy only when BTC's line is green too. Stop 2 × daily ATR below. Out when the coin's line stops being green. Most of these fail small and a few run far, so keep each one small and equal.</td></tr>
+      <tr><td>Next up</td><td>A watch list, not a buy list. It becomes a signal when the line turns green at the daily close.</td></tr>
       <tr><td>Spot alts</td><td>Hold a coin while its own daily line is green and BTC's isn't red. Yellow means sell or tighten up. Red means out, not short.</td></tr>
       <tr><td>Stables shrinking</td><td>When stablecoin supply is down over 30 days, alt longs drop to 0.25R.</td></tr>
       <tr><td>Total risk</td><td>Alts move together. Five longs at 0.5R is close to one 2.5R bet, so set a total cap before the first trade.</td></tr>
@@ -612,15 +621,16 @@ async function src(key,ttl,fn){
   return cache[key];
 }
 
-const STABLE=/^(usdt|usdc|dai|fdusd|usde|usds|pyusd|tusd|usd1|usdd|frax|busd|usdtb|rlusd|usdf|gho|lusd|eurc|susde|susds|bfusd|usdg|usd0|buidl|usdx|usdy|ustb|u|xaut|paxg)$/i;
+const STABLE=/^(usdt|usdc|dai|fdusd|usde|usds|pyusd|tusd|usd1|usdd|frax|busd|usdtb|rlusd|usdf|gho|lusd|eurc|susde|susds|bfusd|usdg|usd0|buidl|usdx|usdy|ustb|u|usat|xaut|paxg)$/i;
+const TOKST=/xstock|bstock|tokeni[sz]ed/i;
 const SKIP=/wrapped|staked|bridged|restaked|binance-peg|liquid/i;
 
 const bbRank=c=>{const bw=[];for(let i=19;i<c.length;i++){const w=c.slice(i-19,i+1),m=w.reduce((a,b)=>a+b,0)/20,sd=Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/20);bw.push(m?4*sd/m:0)}return bw.length>20?bw.filter(x=>x<=last(bw)).length/bw.length:null};
 const avg=x=>x.length?x.reduce((s,y)=>s+y,0)/x.length:null;
 function dailyM(a){
   const c=a.map(k=>k.c),h=a.map(k=>k.h),v=a.map(k=>k.v),N=c.length,c0=last(c),e20=ema(c,20),e50=ema(c,50);
-  const lw=a.map(k=>k.l);
-  return {r7:N>8?pct(c0,c[N-8]):null,lo30:pct(c0,Math.min(...lw.slice(-30))),e20down:last(e20)<e20[N-6],r30:N>31?pct(c0,c[N-31]):null,r90:N>91?pct(c0,c[N-91]):null,hi30:pct(c0,Math.max(...h.slice(-30))),volR:N>=30?avg(v.slice(-7))/avg(v.slice(-30)):null,bwRank:bbRank(c),ext20:pct(c0,last(e20)),e20up:last(e20)>e20[N-6],above50:c0>last(e50)};
+  const lw=a.map(k=>k.l);let atr=null;a.forEach((k,i)=>{const q=a[i-1],tr=q?Math.max(k.h-k.l,Math.abs(k.h-q.c),Math.abs(k.l-q.c)):k.h-k.l;atr=atr===null?tr:(atr*13+tr)/14});
+  return {close:c0,atrD:atr,r7:N>8?pct(c0,c[N-8]):null,lo30:pct(c0,Math.min(...lw.slice(-30))),e20down:last(e20)<e20[N-6],r30:N>31?pct(c0,c[N-31]):null,r90:N>91?pct(c0,c[N-91]):null,hi30:pct(c0,Math.max(...h.slice(-30))),volR:N>=30?avg(v.slice(-7))/avg(v.slice(-30)):null,bwRank:bbRank(c),ext20:pct(c0,last(e20)),e20up:last(e20)>e20[N-6],above50:c0>last(e50)};
 }
 /* Daily line: 1 green, 0 yellow, -1 red. Hull 34 rising, EMA 13 vs 34 and Supertrend 10 x 2.5 must all agree. Closed daily candles only, oldest first. */
 const wma=(x,n)=>x.map((_,i)=>{if(i<n-1)return NaN;let s=0;for(let k=0;k<n;k++)s+=x[i-k]*(n-k);return s/(n*(n+1)/2)});
@@ -816,6 +826,15 @@ const LOAD={
     return {end,ud,ude:ema(ud,21),cnt,n:top20.length,c4,ud4:last(ud4),ud4e:last(ema(ud4,21)),share7:share('7d'),share30:share('30d'),coins,btc:{p7:pc(btc,'7d'),p30:pc(btc,'30d'),p200:pc(btc,'200d')},idx,top10cap,btcCap:btcX?btcX.market_cap:null,btcPx:btcX?btcX.current_price:null,goldPx:gx?gx.current_price:null};
   }),
   stab:()=>src('stab',60*MIN,async()=>{const d=await j('https://stablecoins.llama.fi/stablecoins?includePrices=false'),A=(d.peggedAssets||[]).filter(x=>x.symbol==='USDT'||x.symbol==='USDC'),S1=k=>A.reduce((q,x)=>q+(x[k]&&+x[k].peggedUSD||0),0),a=S1('circulating'),b=S1('circulatingPrevMonth');if(A.length!==2||!(a>0&&b>0))throw new Error('No stablecoin data');return {g:pct(a,b)}}),
+  early:()=>src('early',60*MIN,async()=>{
+    const sr=g('sr');if(!sr||!HUNT.length)throw new Error('Waiting for the radar and hunt');
+    const need=HUNT.filter(x=>!sr.map[x.c]&&fin(x.hi7)&&x.hi7>=-12&&fin(x.vol)&&x.vol>=5e6&&!TOKST.test(x.name)).slice(0,120);
+    const res=await pool(need,6,async x=>{const d=await spotDaily(x.c,null);if(d.a.length<65||!(last(d.a).t+2*DAY>Date.now()))throw new Error('old');
+      // same ticker, different coin: skip when the exchange price is nowhere near CoinGecko's
+      if(fin(x.px)&&Math.abs(last(d.a).c/x.px-1)>.4)throw new Error('mismatch');
+      return {c:x.c,...dailyM(d.a.slice(-120)),line:dayLine(d.a)}});
+    const map={};res.forEach(x=>{if(x&&!x.err)map[x.c]=x});return {map,n:need.length};
+  }),
   flow:()=>src('flow',5*MIN,async()=>{const r=await tfetch('https://raw.githubusercontent.com/TbagDonkey/Flow/scan/scan.json?t='+Math.floor(Date.now()/3e5),{},45000);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();return {t:d.t,log:(d.log||[]).filter(e=>e.res==='run'&&e.lvl&&e.fv==='backs'&&!e.at50&&!['5m','15m'].includes(e.tf)&&fin(e.entry,e.pb,e.tg)&&Math.abs(e.tg-e.entry)>=Math.abs(e.entry-e.pb))}}),
   glob:()=>src('glob',10*MIN,async()=>{const r=await cg('global');const d=r&&r.data;if(!d||!d.total_market_cap)throw new Error('No global data');return {tot:d.total_market_cap.usd,pc:d.market_cap_percentage||{}}}),
   scan:()=>src('scan',15*MIN,async()=>{
@@ -1282,7 +1301,7 @@ function huntCompute(){
     const stage=late?[1,'ex','Late']:fin(x.ath)&&x.ath>=-5&&hi7>=-5?[4,'pd','Price discovery']:C.C&&(C.V||C.K||C.R)?[5,'ig','Igniting']:C.R&&(C.L||C.A||C.K)?[3,'wk','Waking']:score>=3?[2,'bd','Building']:[0,'','—'];
     const meme=memes.has(x.id),spotOk=x.mcap>=S.minCap*1e9&&!meme;
     const early=Math.max(0,score-(late?3:0));
-    return {c:x.sym,name:x.name,id:x.id,rank:rk,climb,mcap:x.mcap,p7:x.p7,p24:x.p24,rel7,rel30,ath:x.ath,hi7,ext,tv:tv*100,nv:vens.length,vens,fund,np,C,score,early,late,stage,stg:stage[0],meme,spotOk,trend:C.T};
+    return {c:x.sym,name:x.name,id:x.id,rank:rk,climb,mcap:x.mcap,p7:x.p7,p24:x.p24,rel7,rel30,ath:x.ath,hi7,ext,tv:tv*100,vol:x.vol,px:x.sp?c0:null,nv:vens.length,vens,fund,np,C,score,early,late,stage,stg:stage[0],meme,spotOk,trend:C.T};
   });
 }
 function hunt(p){
@@ -1509,7 +1528,31 @@ function alts(p,s,x){
   body.innerHTML=v.length?v.slice(0,150).map(r=>`<tr><td>${r.mine?'★ ':''}${esc(r.c)}${r.meme?' <span class="q w">meme</span>':r.small?' <span class="q w">small</span>':''}${r.perp?'':' <span class="q">not in scanner</span>'}</td><td>${tag(r)}</td><td>${r.line?lineDot(r.line)+LN[r.line.k][0]+` <span class="q">${r.line.days}d</span>`:'<span class="mu">—</span>'}</td><td><b>${r.n}/6</b> <span class="dots">${Object.keys(r.C).map(q=>r.C[q]?`<i>${q}</i>`:'·').join('')}</span></td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.p7)}">${sg(r.p7,1)}%</td><td class="${cls(r.rel7)}">${sg(r.rel7,1)}%</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${cls(r.trend)}">${r.trend===null?'—':r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${r.lp>=60?'up':'mu'}">${fin(r.lp)?r.lp:'—'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%${r.longCrowd?' <span class="q w">crowded</span>':''}</td><td class="${r.die>=3?'dn':'mu'}">${fin(r.die)?r.die+'/5':'—'}</td></tr>`).join(''):`<tr><td colspan="12" class="mu">${alF==='best'||alF==='pl'||alF==='sp'?'Nothing passes right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
 }
 
+let EARLY=[],NEXT=[];
+function earlyCompute(){
+  const sr=g('sr'),e=g('early');if(!sr)return false;
+  const M={...(e?e.map:{}),...sr.map},H=new Map(HUNT.map(x=>[x.c,x])),R0=new Map(RD.map(x=>[x.c,x])),trad=new Set(list(TRADFI));EARLY=[];NEXT=[];
+  for(const [c,m] of Object.entries(M)){
+    const h=H.get(c),d=R0.get(c),vol=h?h.vol:null;
+    if(c==='BTC'||trad.has(c)||!m.line||!fin(m.hi30,m.ext20,m.close,m.atrD)||m.hi30<-5||m.ext20>=20||m.atrD/m.close<0.012||TOKST.test((h||d||{}).name||''))continue;
+    if(!fin(vol)||vol<5e6||(h&&h.late))continue; // already ran, or too thin
+    const x={c,days:m.line.days,hi30:m.hi30,stop:m.close-2*m.atrD,risk:2*m.atrD/m.close*100,close:m.close,meme:h?h.meme:d?d.meme:false,spot:h?h.spotOk:!!(d&&d.good),rel7:h?h.rel7:null,volR:m.volR,nv:h?h.nv:0};
+    if(m.line.k===1&&m.line.days<=5)EARLY.push(x);else if(m.line.k===0)NEXT.push(x);
+  }
+  EARLY.sort((a,b)=>a.days-b.days||b.hi30-a.hi30);NEXT.sort((a,b)=>b.hi30-a.hi30);return true;
+}
+function earlyShow(){
+  const ok=earlyCompute(),sr=g('sr'),bl=sr&&sr.map.BTC?sr.map.BTC.line:null,full=!!g('early');
+  if(!ok||!bl){$('ea-l').innerHTML=$('ea-w').innerHTML=`<li><span class="mu">${esc(why(['sr']))}</span></li>`;return}
+  const go=bl.k===1;$('ea-v').textContent=go?'Live':'Watch only';$('ea-v').className='pill '+(go?'s':'l');
+  $('ea-n').textContent=(go?'BTC\'s daily line is green, so these are live.':`BTC's daily line is ${LN[bl.k][0].toLowerCase()}. These signals only hold up when it's green, so watch, don't buy yet.`)+(full?'':' Still loading the wider list…');
+  const z=x=>x>=1000?f(x,0):x>=1?f(x,2):String(+x.toPrecision(4)),tg=x=>x.meme?' <span class="q w">meme</span>':x.spot?' <span class="q">spot-grade</span>':' <span class="q w">small, perps only</span>';
+  const li=(x,a)=>`<li><span><b>${esc(x.c)}</b>${tg(x)}<br><span class="q">${a?`stop ${z(x.stop)} (−${f(x.risk,0)}%)`:`${f(-x.hi30,1)}% under its 30-day high`}</span></span><span class="${a?'up':'mu'}">${a?`Green ${x.days}d`:'Yellow'}</span><span class="${cls(x.rel7)}">${fin(x.rel7)?sg(x.rel7,0)+'% vs BTC 7d':''}</span></li>`;
+  $('ea-l').innerHTML=EARLY.length?EARLY.slice(0,8).map(x=>li(x,1)).join(''):'<li><span class="mu">None right now. That is a valid answer.</span></li>';
+  $('ea-w').innerHTML=NEXT.length?NEXT.slice(0,6).map(x=>li(x,0)).join(''):'<li><span class="mu">None close</span></li>';
+}
 function extras(p){
+  earlyShow();
   const sr=g('sr'),m=sr?sr.map:null,fl=g('flow');
   if(m){
     const all=Object.entries(m).filter(([,v])=>v.line),n=k=>all.filter(([,v])=>v.line.k===k).length;
@@ -1596,6 +1639,7 @@ function commit(){
   for(const r of RD){if(r.good&&r.stage[1]==='br'&&r.score>=4&&now-(RA[r.c]||0)>24*HR){if(Object.keys(RA).length||LOG.some(e=>e.k==='r'))notify(`Spot radar: ${r.c} breaking out`,`Score ${r.score}/7. Buy the pullback to the golden pocket, sized for the spot regime.`);RA[r.c]=now;LOG.unshift({k:'r',c:r.c,sc:r.score,t:now})}}
   for(const r of RD){const k='die:'+r.c;if(r.mine&&r.dstage==='Breaking down'&&r.die>=4&&now-(RA[k]||0)>24*HR){if(Object.keys(RA).length||LOG.some(e=>e.k==='r'||e.k==='d'))notify(`Spot radar: ${r.c} breaking down`,`Die risk ${r.die}/5. Cut it or stop adding.`);RA[k]=now;LOG.unshift({k:'d',c:r.c,sc:r.die,t:now})}}
   for(const r of HUNT){const k='hunt:'+r.c;if(r.stage[1]==='ig'&&r.early>=5&&r.nv>0&&now-(RA[k]||0)>24*HR){if(Object.keys(RA).length)notify(`Hunt: ${r.c} igniting`,`Score ${r.early}/8, ${sg(r.rel7,0)}% vs BTC this week. Wait for a 1H long setup in the perps scanner.`);RA[k]=now;LOG.unshift({k:'h',c:r.c,sc:r.early,t:now})}}
+  {const b=(g('sr')||{map:{}}).map.BTC;if(b&&b.line&&b.line.k===1&&g('early'))for(const x of EARLY){const k='early:'+x.c;if(now-(RA[k]||0)>7*DAY){if(Object.keys(RA).length)notify(`Early strength: ${x.c}`,`Daily line just turned green near its 30-day high. Stop ${f(x.risk,0)}% below. Keep it small.`);RA[k]=now;LOG.unshift({k:'e',c:x.c,sc:x.days,t:now})}}}
   try{localStorage.setItem('rr.radar',JSON.stringify(RA))}catch(e){}
   const sc=g('scan'),ak=autoAll().filter(c=>!list(S.perps).includes(c)).sort().join(' ');
   if(sc&&g('sr')&&sc.auto!==ak)cache.scan.t=0; // refetch next cycle, keep showing the old rows until then
@@ -1615,7 +1659,7 @@ window.RR_SNAPSHOT=()=>{
     rotation:LAST.x?{id:LAST.x.id,stage:ROT[LAST.x.id][0],idx:Object.fromEntries(Object.entries(LAST.x.I).map(([k,x])=>[k,{lvl:x.lvl,ch24:x.ch24,ch7:x.ch7,up1:x.up1,up4:x.up4}]))}:null,
     scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank,px:r.px,atr:r.atr})),
     lines:Object.fromEntries(Object.entries((g('sr')||{map:{}}).map).filter(([,m])=>m.line).map(([c,m])=>[c,m.line.k])),
-    alts:ALT.filter(r=>r.pl||r.sp).map(r=>({c:r.c,pl:r.pl,sp:r.sp,n:r.n,line:r.lk,rel7:r.rel7,rel30:r.rel30,die:r.die})),altL:$('a-L').textContent,altS:$('a-S').textContent,stab:g('stab')?g('stab').g:null,
+    alts:ALT.filter(r=>r.pl||r.sp).map(r=>({c:r.c,pl:r.pl,sp:r.sp,n:r.n,line:r.lk,rel7:r.rel7,rel30:r.rel30,die:r.die})),early:EARLY.map(x=>({c:x.c,days:x.days,risk:x.risk,hi30:x.hi30,rel7:x.rel7,volR:x.volR,spot:x.spot,meme:x.meme})),next:NEXT.map(x=>x.c),altL:$('a-L').textContent,altS:$('a-S').textContent,stab:g('stab')?g('stab').g:null,
     hunt:HUNT.filter(r=>r.early>=3).sort((a,b)=>b.early-a.early).slice(0,40).map(r=>({c:r.c,rank:r.rank,climb:r.climb,early:r.early,stage:r.stage[2],p24:r.p24,p7:r.p7,rel7:r.rel7,rel30:r.rel30,ath:r.ath,hi7:r.hi7,tv:r.tv,nv:r.nv,fund:r.fund,newPerp:r.np,checks:'RAKVLCTP'.split('').filter(k=>r.C[k]).join('')})),
     srcs};
 };
@@ -1626,6 +1670,7 @@ function drawLog(){
     if(e.k==='turn'){dot=`<span class="dot ring" style="--dc:${turnCol(e.d,e.lvl)}"></span>`;txt=`Perps ${e.d>0?'bullish':'bearish'} turn · ${esc(LVL[e.lvl]||'')} <small class="num">1H ${sc(e.b)}</small>`}
     else if(e.k==='r'){dot=`<span class="dot ring" style="--dc:var(--on)"></span>`;txt=`Spot radar: ${esc(e.c)} breaking out <small class="num">${e.sc}/7</small>`}
     else if(e.k==='h'){dot=`<span class="dot ring" style="--dc:var(--pull)"></span>`;txt=`Hunt: ${esc(e.c)} igniting <small class="num">${e.sc}/8</small>`}
+    else if(e.k==='e'){dot=`<span class="dot ring" style="--dc:var(--warn)"></span>`;txt=`Early strength: ${esc(e.c)} <small class="num">green ${e.sc}d</small>`}
     else if(e.k==='d'){dot=`<span class="dot ring" style="--dc:var(--off)"></span>`;txt=`Spot radar: ${esc(e.c)} breaking down <small class="num">${e.sc}/5</small>`}
     else if(e.k==='a'){dot=`<span class="dot" style="background:${e.c}"></span>`;txt=`Spot ${esc(e.v)}`}
     else if(e.k==='x'){const R0=ROT[e.id]||ROT[6];dot=`<span class="dot" style="background:${R0[1]}"></span>`;txt=`Rotation: ${esc(R0[0])}`}
@@ -1646,7 +1691,7 @@ async function refresh(){
     await Promise.allSettled([
       ...core.map(one),
       one(LOAD.venues()).then(()=>one(LOAD.scan())),
-      one(LOAD.mk()).then(()=>step(LOAD.glob())).then(()=>step(LOAD.trend())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.memes())).then(()=>step(LOAD.sr())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.basket())).catch(()=>{})
+      one(LOAD.mk()).then(()=>step(LOAD.glob())).then(()=>step(LOAD.trend())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.memes())).then(()=>step(LOAD.sr())).then(()=>step(LOAD.mk2())).then(()=>step(LOAD.early())).then(()=>step(LOAD.basket())).catch(()=>{})
     ]);
     render();commit();
   }finally{
