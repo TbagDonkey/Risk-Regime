@@ -85,6 +85,8 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
 .card h3{margin:0 0 6px;font-size:17px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;font-size:14px;align-items:center}
 .kv .k{color:var(--mute)}
+#hl-rows{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+#hl-rows .num{font-size:12px;overflow-wrap:anywhere}
 .pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .pill.l{background:color-mix(in srgb,var(--off) 18%,transparent);color:var(--off)}
 .pill.s{background:color-mix(in srgb,var(--pull) 18%,transparent);color:var(--pull)}
@@ -96,6 +98,7 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
 
 <div data-view="alts">
 <style>
+.ln{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 .stg.pl{background:color-mix(in srgb,var(--on) 18%,transparent);color:var(--on)}
 .stg.sp{background:color-mix(in srgb,var(--pull) 18%,transparent);color:var(--pull)}
 .stg.wt{background:color-mix(in srgb,var(--neu) 20%,transparent);color:var(--ink)}
@@ -129,7 +132,7 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
       <ul class="sect" id="a-pl"><li><span class="mu">Loading…</span></li></ul>
     </div>
     <div class="card" style="border-top:4px solid var(--pull)">
-      <h3><span id="a-spt">Spot shortlist</span> <small>quality coins, send score /7</small></h3>
+      <h3><span id="a-spt">Spot shortlist</span> <small>quality coins, daily line green</small></h3>
       <ul class="sect" id="a-sp"><li><span class="mu">Loading…</span></li></ul>
     </div>
     <div class="card">
@@ -142,8 +145,8 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
   <div class="tblwrap">
     <div class="tblhead"><h2>Alt board</h2><div class="filt" id="al-f"><button data-f="best" aria-pressed="true">Best</button><button data-f="pl" aria-pressed="false">Perps longs</button><button data-f="sp" aria-pressed="false">Spot shortlist</button><button data-f="weak" aria-pressed="false">Weak</button><button data-f="all" aria-pressed="false">All</button><button data-q="1" aria-pressed="true">Hide small caps</button></div></div>
     <p class="note" id="al-note" style="margin:0 0 8px">Your perps coins, spot radar and hunt in one list.</p>
-    <div class="scroll"><table class="t num"><thead data-t="al"><tr><th><button class="sh" data-k="c">Coin</button></th><th><button class="sh" data-k="ord">Call</button></th><th><button class="sh" data-k="n">Checks</button></th><th><button class="sh" data-k="d24">24h</button></th><th><button class="sh" data-k="p7">7d in $</button></th><th><button class="sh" data-k="rel7">7d vs BTC</button></th><th><button class="sh" data-k="rel30">30d vs BTC</button></th><th><button class="sh" data-k="trend">4H trend</button></th><th><button class="sh" data-k="lp">Long %</button></th><th><button class="sh" data-k="f">Funding /8h</button></th><th><button class="sh" data-k="die">Die risk</button></th></tr></thead><tbody id="al-body"><tr><td colspan="11" class="mu">Loading…</td></tr></tbody></table></div>
-    <p class="note" style="margin:10px 0 0">Checks, in order: <b>W</b> beating BTC over 7 days · <b>M</b> beating BTC over 30 days · <b>D</b> up in dollars over 7 days · <b>T</b> 4H trend up · <b>S</b> long setup at 60% or more · <b>E</b> not extended. A missing check can also mean no data.<br><b>Perps long</b> = W, T, S and E all met, longs not crowded and die risk under 3. It's a setup forming, not an entry: still wait for the LTF div at the golden pocket. <b>Spot</b> = quality coin on the radar, send score 4+, die risk 2 or less, beating BTC over 30 and 90 days, not extended. <b>Watch</b> = 4 or more checks. <b>Too late</b> = already run. <b>Weak</b> = die risk 3+, or losing to BTC over 7 and 30 days with the 4H trend down.</p>
+    <div class="scroll"><table class="t num"><thead data-t="al"><tr><th><button class="sh" data-k="c">Coin</button></th><th><button class="sh" data-k="ord">Call</button></th><th><button class="sh" data-k="lk">Daily line</button></th><th><button class="sh" data-k="n">Checks</button></th><th><button class="sh" data-k="d24">24h</button></th><th><button class="sh" data-k="p7">7d in $</button></th><th><button class="sh" data-k="rel7">7d vs BTC</button></th><th><button class="sh" data-k="rel30">30d vs BTC</button></th><th><button class="sh" data-k="trend">4H trend</button></th><th><button class="sh" data-k="lp">Long %</button></th><th><button class="sh" data-k="f">Funding /8h</button></th><th><button class="sh" data-k="die">Die risk</button></th></tr></thead><tbody id="al-body"><tr><td colspan="12" class="mu">Loading…</td></tr></tbody></table></div>
+    <p class="note" style="margin:10px 0 0">Checks, in order: <b>W</b> beating BTC over 7 days · <b>G</b> daily line green · <b>D</b> up in dollars over 7 days · <b>T</b> 4H trend up · <b>S</b> long setup at 60% or more · <b>E</b> not extended. A missing check can also mean no data.<br><b>Perps long</b> = W, T, S and E all met, longs not crowded and die risk under 3. It's a setup forming, not an entry: still wait for the LTF div at the golden pocket. <b>Spot</b> = quality coin on the radar with its own daily line green, die risk 2 or less, not extended. It leaves the list when the line stops being green, and that is the exit too. <b>Daily line</b> = green when the Hull average, EMA 13/34 and Supertrend all point up on closed daily candles, red when all point down, yellow otherwise. <b>Watch</b> = 4 or more checks. <b>Too late</b> = already run. <b>Weak</b> = die risk 3+, or losing to BTC over 7 and 30 days with the 4H trend down.</p>
   </div>
 </section>
 <main class="band tiers">
@@ -156,7 +159,9 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
     <table class="proto"><tbody>
       <tr><td>Both on</td><td>Alts beating BTC and rising. Leaders first, on pullbacks.</td></tr>
       <tr><td>Beating BTC, falling</td><td>They're only losing less than BTC. You can beat BTC and still lose money, so wait.</td></tr>
-      <tr><td>Rising, not beating BTC</td><td>BTC is doing the lifting. Strongest majors only.</td></tr>
+      <tr><td>Rising, not beating BTC</td><td>BTC is doing the lifting. Still fine for longs.</td></tr>
+      <tr><td>Spot alts</td><td>Hold a coin while its own daily line is green and BTC's isn't red. Yellow means sell or tighten up. Red means out, not short.</td></tr>
+      <tr><td>Stables shrinking</td><td>When stablecoin supply is down over 30 days, alt longs drop to 0.25R.</td></tr>
       <tr><td>Total risk</td><td>Alts move together. Five longs at 0.5R is close to one 2.5R bet, so set a total cap before the first trade.</td></tr>
       <tr><td>Perps vs spot</td><td>Memes and small caps are perps only. Spot is for radar quality coins.</td></tr>
     </tbody></table>
@@ -198,6 +203,11 @@ h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;text
       <h3>Crowding <span class="pill n" id="cr-v">–</span></h3>
       <div class="kv" id="cr-rows"></div>
       <p class="note" id="cr-note" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>Flow setups <span class="pill n" id="fw-v">–</span></h3>
+      <ul class="sect" id="fw-l"><li><span class="mu">Loading…</span></li></ul>
+      <p class="note" style="margin:8px 0 0">Confirmed divergences at a level with flow behind them, 30m and up, with a target at least as far as the stop. From the Flow app. "With" and "against" compare them with the perps lean on this page.</p>
     </div>
     <div class="card">
       <h3>Volatility <span class="pill n" id="vo-v">–</span></h3>
@@ -293,7 +303,8 @@ button.sh[data-dir=asc]::after{content:"↑";opacity:1;color:var(--ink)}
       <div class="ticks num"><span>−8 off</span><span>0</span><span>on +8</span></div>
     </div>
   </div>
-  <div><div class="mx" id="s-mx" aria-label="Spot regime matrix"></div></div>
+  <div><div class="mx" id="s-mx" aria-label="Spot regime matrix"></div>
+    <div class="card"><h3>Daily line <span class="pill n" id="dl-n">–</span></h3><div class="kv" id="dl-rows"></div><p class="note" style="margin:8px 0 0">Green: hold. Yellow: take profit or tighten the stop. Red: stay out, but it is not a short signal. Changes only at the daily close (00:00 UTC).</p></div></div>
 </header>
 <div class="band tools"><button type="button" data-fold="1">Collapse all</button><button type="button" data-fold="0">Expand all</button></div>
 <main class="band tiers">
@@ -363,7 +374,7 @@ button.sh[data-dir=asc]::after{content:"↑";opacity:1;color:var(--ink)}
     <div class="tblhead"><h2>Readiness ranking</h2><div class="filt" id="rd-f"><button data-f="quality" aria-pressed="true">Quality coins</button><button data-f="mine" aria-pressed="false">★ My watchlist</button><button data-f="all" aria-pressed="false">All</button></div></div>
     <p class="note" id="rd-note" style="margin:0 0 8px">Score out of 7 · tap a column to sort · ★ = in your spot watchlist</p>
     <div class="scroll"><table class="t num"><thead data-t="rd"><tr><th><button class="sh" data-k="c">Coin</button></th><th><button class="sh" data-k="mcap">Size</button></th><th><button class="sh" data-k="score">Score</button></th><th><button class="sh" data-k="stg">Stage</button></th><th><button class="sh" data-k="die">Die risk</button></th><th><button class="sh" data-k="rel30">30d vs BTC</button></th><th><button class="sh" data-k="rel90">90d vs BTC</button></th><th><button class="sh" data-k="volR">Volume 7d/30d</button></th><th><button class="sh" data-k="bw">Squeeze</button></th><th><button class="sh" data-k="hi30">From 30d high</button></th><th>Checks</th><th></th></tr></thead><tbody id="rd-body"><tr><td colspan="12" class="mu">Loading…</td></tr></tbody></table></div>
-    <p class="note" style="margin:10px 0 0">Checks, in order: <b>R</b> beating BTC over 30 and 90 days · <b>H</b> held up better than BTC from the 30-day high · <b>V</b> 7-day volume ≥1.3× the 30-day average · <b>S</b> daily volatility squeeze · <b>B</b> within 5% of the 30-day high and above the 50-day EMA · <b>U</b> uptrend turning (20-day EMA rising, price above the 50-day) · <b>T</b> trending on CoinGecko.<br>Die risk (out of 5): lagging BTC over 30 and 90 days · below the 50-day EMA with the 20-day falling · within 5% of the 30-day low · volume rising while price falls · fell harder than BTC from the 30-day high. <b>Breaking down</b> = near the low on selling volume. <b>Bleeding</b> = lagging BTC in a downtrend.</p>
+    <p class="note" style="margin:10px 0 0">Checks, in order: <b>R</b> beating BTC over 30 and 90 days · <b>H</b> held up better than BTC from the 30-day high · <b>V</b> 7-day volume ≥1.3× the 30-day average · <b>S</b> daily volatility squeeze · <b>B</b> within 5% of the 30-day high and above the 50-day EMA · <b>U</b> uptrend turning (20-day EMA rising, price above the 50-day) · <b>T</b> trending on CoinGecko. The dot is the coin's daily line.<br>Die risk (out of 5): lagging BTC over 30 and 90 days · below the 50-day EMA with the 20-day falling · within 5% of the 30-day low · volume rising while price falls · fell harder than BTC from the 30-day high. <b>Breaking down</b> = near the low on selling volume. <b>Bleeding</b> = lagging BTC in a downtrend.</p>
   </div>
 </section>
 <section class="band" style="padding-top:0">
@@ -463,7 +474,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
     <ul class="log" id="log"><li><span class="note">Changes are logged here while this page is open.</span></li></ul>
     <h3 style="margin-top:22px">Perps turn protocol</h3>
     <table class="proto"><tbody>
-      <tr><td>Early sign</td><td>1 of 3 checks lit. Awareness only.</td></tr>
+      <tr><td>Early sign</td><td>1 of 3 checks lit. Awareness only. The turn watch warns that the 1H may flip; it is not an entry signal.</td></tr>
       <tr><td>Watch</td><td>2 of 3. No new trades in the regime's direction. Tighten stops on open ones.</td></tr>
       <tr><td>Turning</td><td>All 3. Take profit on regime-direction trades (that side is auto-halved). Counter-trades only on a 5m/15m div at a POC.</td></tr>
       <tr><td>Flipped</td><td>The 1H tier changes state and the matrix moves. The turn watch resets and watches the other way.</td></tr>
@@ -601,7 +612,7 @@ async function src(key,ttl,fn){
   return cache[key];
 }
 
-const STABLE=/^(usdt|usdc|dai|fdusd|usde|usds|pyusd|tusd|usd1|usdd|frax|busd|usdtb|rlusd|usdf|gho|lusd|eurc|susde|susds|bfusd|usdg|usd0|buidl|usdx|usdy|ustb|xaut|paxg)$/i;
+const STABLE=/^(usdt|usdc|dai|fdusd|usde|usds|pyusd|tusd|usd1|usdd|frax|busd|usdtb|rlusd|usdf|gho|lusd|eurc|susde|susds|bfusd|usdg|usd0|buidl|usdx|usdy|ustb|u|xaut|paxg)$/i;
 const SKIP=/wrapped|staked|bridged|restaked|binance-peg|liquid/i;
 
 const bbRank=c=>{const bw=[];for(let i=19;i<c.length;i++){const w=c.slice(i-19,i+1),m=w.reduce((a,b)=>a+b,0)/20,sd=Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/20);bw.push(m?4*sd/m:0)}return bw.length>20?bw.filter(x=>x<=last(bw)).length/bw.length:null};
@@ -611,6 +622,24 @@ function dailyM(a){
   const lw=a.map(k=>k.l);
   return {r7:N>8?pct(c0,c[N-8]):null,lo30:pct(c0,Math.min(...lw.slice(-30))),e20down:last(e20)<e20[N-6],r30:N>31?pct(c0,c[N-31]):null,r90:N>91?pct(c0,c[N-91]):null,hi30:pct(c0,Math.max(...h.slice(-30))),volR:N>=30?avg(v.slice(-7))/avg(v.slice(-30)):null,bwRank:bbRank(c),ext20:pct(c0,last(e20)),e20up:last(e20)>e20[N-6],above50:c0>last(e50)};
 }
+/* Daily line: 1 green, 0 yellow, -1 red. Hull 34 rising, EMA 13 vs 34 and Supertrend 10 x 2.5 must all agree. Closed daily candles only, oldest first. */
+const wma=(x,n)=>x.map((_,i)=>{if(i<n-1)return NaN;let s=0;for(let k=0;k<n;k++)s+=x[i-k]*(n-k);return s/(n*(n+1)/2)});
+function dayLine(a){
+  if(!a||a.length<60)return null;
+  const c=a.map(k=>k.c),w1=wma(c,17),w2=wma(c,34),h=wma(w1.map((v,i)=>2*v-w2[i]),5),e1=ema(c,13),e2=ema(c,34),L=[];
+  let A=0,up=null,lo=null,d=-1;
+  a.forEach((k,i)=>{
+    const p=a[i-1],tr=p?Math.max(k.h-k.l,Math.abs(k.h-p.c),Math.abs(k.l-p.c)):k.h-k.l;
+    A=i<10?(A*i+tr)/(i+1):(A*9+tr)/10;if(i<9){L.push(0);return}
+    const m=(k.h+k.l)/2;let U=m+2.5*A,D=m-2.5*A;
+    if(up!==null){if(U>=up&&p.c<=up)U=up;if(D<=lo&&p.c>=lo)D=lo;if(d<0&&k.c>U)d=1;else if(d>0&&k.c<D)d=-1}
+    up=U;lo=D;const v=[h[i]-h[i-2],e1[i]-e2[i],d];L.push(v.every(x=>x>0)?1:v.every(x=>x<0)?-1:0);
+  });
+  const k=last(L);let i=L.length-1;while(i>45&&L[i-1]===k)i--;
+  return {k,days:L.length-i};
+}
+const LN={1:['Green','var(--on)'],0:['Yellow','var(--warn)'],'-1':['Red','var(--off)']};
+const lineDot=l=>l?`<i class="ln" title="Daily line ${LN[l.k][0].toLowerCase()} for ${l.days} day${l.days>1?'s':''}" style="background:${LN[l.k][1]}"></i>`:'';
 const H4=4*HR,VENUES=['Binance','Bybit','OKX','Hyperliquid','BloFin'];
 const PFX=/^(1000000|100000|10000|1000|1M)(?=[A-Z])/;
 const baseOf=s=>{const m=s.match(PFX);if(m)return {b:s.slice(m[0].length),mult:m[0]==='1M'?1e6:+m[0]};const x=s.match(/^([A-Z0-9]*?[A-Z])(1000000|10000|1000)$/);return x?{b:x[1],mult:+x[2]}:{b:s,mult:1}};
@@ -622,7 +651,8 @@ function m4(kc){
   if(N<60)throw new Error('not enough history');
   const e21=last(ema(cl,21)),e50=last(ema(cl,50)),c0=last(cl);
   const v24=qv.slice(-6).reduce((a,b)=>a+b,0),vPrev=qv.slice(0,-6),vAvg=vPrev.length>=36?vPrev.reduce((a,b)=>a+b,0)/(vPrev.length/6):null;
-  return {r7:N>43?pct(c0,cl[N-43]):null,trend:c0>e21&&e21>e50?1:c0<e21&&e21<e50?-1:0,r30:N>=170?pct(c0,cl[0]):null,volX:vAvg?v24/vAvg:null,bwRank:bbRank(cl),fromHi:pct(c0,Math.max(...hi.slice(-60))),fromLo:pct(c0,Math.min(...lo.slice(-60))),ext:pct(c0,e21),lo3:Math.min(...lo.slice(-18)),loP:Math.min(...lo.slice(-60,-18))};
+  let atr=null;for(let i=1;i<N;i++){const k=kc[i],p=kc[i-1].c,tr=Math.max(k.h-k.l,Math.abs(k.h-p),Math.abs(k.l-p));atr=atr===null?tr:(atr*13+tr)/14}
+  return {px:c0,atr,r7:N>43?pct(c0,cl[N-43]):null,trend:c0>e21&&e21>e50?1:c0<e21&&e21<e50?-1:0,r30:N>=170?pct(c0,cl[0]):null,volX:vAvg?v24/vAvg:null,bwRank:bbRank(cl),fromHi:pct(c0,Math.max(...hi.slice(-60))),fromLo:pct(c0,Math.min(...lo.slice(-60))),ext:pct(c0,e21),lo3:Math.min(...lo.slice(-18)),loP:Math.min(...lo.slice(-60,-18))};
 }
 // Per-venue perps detail: candles, OI change, long/short ratio
 const PERP={
@@ -659,10 +689,10 @@ const PERP={
 };
 // Spot daily candles, first source that has the coin wins
 const SPOTSRC=[
-  ['Binance',async s=>closed(await kl(s+'USDT','1d',121))],
-  ['Coinbase',async s=>(await j(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=86400`)).map(x=>({t:x[0]*1e3,o:+x[3],h:+x[2],l:+x[1],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t).filter(x=>x.t+DAY<=Date.now()).slice(-121)],
-  ['OKX',async s=>(await j(`https://www.okx.com/api/v5/market/candles?instId=${s}-USDT&bar=1Dutc&limit=121`)).data.filter(x=>x[8]==='1').map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t)],
-  ['Bybit',async s=>(await j(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${s}USDT&interval=D&limit=121`)).result.list.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t).filter(x=>x.t+DAY<=Date.now())]
+  ['Binance',async s=>closed(await kl(s+'USDT','1d',201))],
+  ['Coinbase',async s=>(await j(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=86400`)).map(x=>({t:x[0]*1e3,o:+x[3],h:+x[2],l:+x[1],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t).filter(x=>x.t+DAY<=Date.now()).slice(-201)],
+  ['OKX',async s=>(await j(`https://www.okx.com/api/v5/market/candles?instId=${s}-USDT&bar=1Dutc&limit=201`)).data.filter(x=>x[8]==='1').map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t)],
+  ['Bybit',async s=>(await j(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${s}USDT&interval=D&limit=201`)).result.list.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t).filter(x=>x.t+DAY<=Date.now())]
 ];
 async function spotDaily(s,cgId){
   for(const [name,fn] of SPOTSRC){try{const a=await fn(s);if(a&&a.length>=60)return {src:name,a}}catch(e){}}
@@ -785,6 +815,8 @@ const LOAD={
     const coins=a.map(x=>({id:x.id,sym:String(x.symbol).toUpperCase(),name:x.name,rank:x.market_cap_rank,p24:pc(x,'24h'),p7:pc(x,'7d'),p30:pc(x,'30d'),p200:pc(x,'200d'),ath:x.ath_change_percentage,vol:x.total_volume,mcap:x.market_cap,alt:isAlt(x),sp:x.sparkline_in_7d&&x.sparkline_in_7d.price,athD:Date.parse(x.ath_date)}));
     return {end,ud,ude:ema(ud,21),cnt,n:top20.length,c4,ud4:last(ud4),ud4e:last(ema(ud4,21)),share7:share('7d'),share30:share('30d'),coins,btc:{p7:pc(btc,'7d'),p30:pc(btc,'30d'),p200:pc(btc,'200d')},idx,top10cap,btcCap:btcX?btcX.market_cap:null,btcPx:btcX?btcX.current_price:null,goldPx:gx?gx.current_price:null};
   }),
+  stab:()=>src('stab',60*MIN,async()=>{const d=await j('https://stablecoins.llama.fi/stablecoins?includePrices=false'),A=(d.peggedAssets||[]).filter(x=>x.symbol==='USDT'||x.symbol==='USDC'),S1=k=>A.reduce((q,x)=>q+(x[k]&&+x[k].peggedUSD||0),0),a=S1('circulating'),b=S1('circulatingPrevMonth');if(A.length!==2||!(a>0&&b>0))throw new Error('No stablecoin data');return {g:pct(a,b)}}),
+  flow:()=>src('flow',5*MIN,async()=>{const r=await tfetch('https://raw.githubusercontent.com/TbagDonkey/Flow/scan/scan.json?t='+Math.floor(Date.now()/3e5),{},45000);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();return {t:d.t,log:(d.log||[]).filter(e=>e.res==='run'&&e.lvl&&e.fv==='backs'&&!e.at50&&!['5m','15m'].includes(e.tf)&&fin(e.entry,e.pb,e.tg)&&Math.abs(e.tg-e.entry)>=Math.abs(e.entry-e.pb))}}),
   glob:()=>src('glob',10*MIN,async()=>{const r=await cg('global');const d=r&&r.data;if(!d||!d.total_market_cap)throw new Error('No global data');return {tot:d.total_market_cap.usd,pc:d.market_cap_percentage||{}}}),
   scan:()=>src('scan',15*MIN,async()=>{
     const ve=(await LOAD.venues()).v,V=ve?ve.V:{};
@@ -809,7 +841,7 @@ const LOAD={
     const ids=new Map(mk.coins.map(x=>[x.sym,x.id]));
     let cgLeft=S.cgKey?60:15;
     const syms=['BTC',...new Set(uni.map(x=>x.sym))];
-    const res=await pool(syms,6,async sym=>{const d=await spotDaily(sym,cgLeft-->0?ids.get(sym):null);return {sym,src:d.src,...dailyM(d.a)}});
+    const res=await pool(syms,6,async sym=>{const d=await spotDaily(sym,cgLeft-->0?ids.get(sym):null);return {sym,src:d.src,...dailyM(d.a.slice(-120)),line:d.src==='CoinGecko'||!(last(d.a).t+2*DAY>Date.now())?null:dayLine(d.a)}});
     const map={};res.forEach(r=>{if(r&&!r.err)map[r.sym]=r});
     return {map,uni:uni.map(x=>({...x,meme:memes.has(x.id),mine:mine.has(x.sym),good:good(x)}))};
   }),
@@ -1315,7 +1347,7 @@ function radar(p,s){
     const die=Object.values(Dd).filter(Boolean).length;
     const dstage=Dd.N&&Dd.S?'Breaking down':Dd.L&&Dd.D?'Bleeding':die>=3?'Weak':'';
     const size=x.mcap>=1e10?'Large':x.mcap>=1e9?'Mid':'Small';
-    return {c:x.sym,name:x.name,mine:x.mine,good:x.good,meme:x.meme,mcap:x.mcap,size,rel30,rel90,volR:m?m.volR:null,bw:m&&fin(m.bwRank)?m.bwRank*100:null,hi30:m?m.hi30:null,noData:!m,C,score,stage,stg:stage[0],Dd,die,dstage};
+    return {c:x.sym,name:x.name,line:m?m.line:null,mine:x.mine,good:x.good,meme:x.meme,mcap:x.mcap,size,rel30,rel90,volR:m?m.volR:null,bw:m&&fin(m.bwRank)?m.bwRank*100:null,hi30:m?m.hi30:null,noData:!m,C,score,stage,stg:stage[0],Dd,die,dstage};
   });
   const Q=RD.filter(r=>r.good);
   const li=(r,txt,c)=>`<li><span>${r.mine?'★ ':''}${esc(r.c)}</span><span class="${c}">${txt}</span><span class="mu">${sg(r.rel30,0)}% vs BTC</span></li>`;
@@ -1334,13 +1366,13 @@ function radar(p,s){
   sortHead('rd');
   $('rd-note').textContent=`${Q.length} quality coins (≥ $${S.minCap}bn, ≥ $${S.minVol}m volume, 200+ days${S.memes?'':', no memes'}) · score out of 7 · ★ = in your spot watchlist`;
   const qtag=r=>!r.good?`<span class="q w">${r.meme?'Meme':'Low quality'}</span>`:`<span class="q">${r.size}</span>`;
-  $('rd-body').innerHTML=v.length?v.map(r=>`<tr><td>${r.mine?'★ ':''}${esc(r.c)}</td><td>${qtag(r)}</td><td>${r.score}</td><td>${r.stage[1]?`<span class="stg ${r.stage[1]}">${r.stage[2]}</span>`:'<span class="mu">—</span>'}</td><td class="${r.die>=3?'dn':'mu'}">${r.noData?'—':r.die+'/5'+(r.dstage?' · '+r.dstage:'')}</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${cls(r.rel90)}">${sg(r.rel90,1)}%</td><td class="${fin(r.volR)&&r.volR>=1.3?'up':''}">${fin(r.volR)?f(r.volR,2)+'×':'—'}</td><td class="${fin(r.bw)&&r.bw<=20?'up':'mu'}">${fin(r.bw)?(r.bw<=20?'Tight ':'')+f(r.bw,0)+'%':'—'}</td><td class="${cls(r.hi30)}">${sg(r.hi30,1)}%</td><td class="dots">${r.noData?'<span class="mu">no Binance pair</span>':'RHVSBUT'.split('').map(k=>r.C[k]?`<i>${k}</i>`:'·').join('')}</td><td>${r.mine?'':`<button class="addb" data-add="${esc(r.c)}">Watch</button>`}</td></tr>`).join(''):'<tr><td colspan="12" class="mu">Nothing to show.</td></tr>';
+  $('rd-body').innerHTML=v.length?v.map(r=>`<tr><td>${r.mine?'★ ':''}${lineDot(r.line)}${esc(r.c)}</td><td>${qtag(r)}</td><td>${r.score}</td><td>${r.stage[1]?`<span class="stg ${r.stage[1]}">${r.stage[2]}</span>`:'<span class="mu">—</span>'}</td><td class="${r.die>=3?'dn':'mu'}">${r.noData?'—':r.die+'/5'+(r.dstage?' · '+r.dstage:'')}</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${cls(r.rel90)}">${sg(r.rel90,1)}%</td><td class="${fin(r.volR)&&r.volR>=1.3?'up':''}">${fin(r.volR)?f(r.volR,2)+'×':'—'}</td><td class="${fin(r.bw)&&r.bw<=20?'up':'mu'}">${fin(r.bw)?(r.bw<=20?'Tight ':'')+f(r.bw,0)+'%':'—'}</td><td class="${cls(r.hi30)}">${sg(r.hi30,1)}%</td><td class="dots">${r.noData?'<span class="mu">no Binance pair</span>':'RHVSBUT'.split('').map(k=>r.C[k]?`<i>${k}</i>`:'·').join('')}</td><td>${r.mine?'':`<button class="addb" data-add="${esc(r.c)}">Watch</button>`}</td></tr>`).join(''):'<tr><td colspan="12" class="mu">Nothing to show.</td></tr>';
 }
 function health(){
   const rows=[],ve=g('venues');
   const row=(name,ok,txt)=>rows.push(`<span class="k">${esc(name)}</span><span class="num">${esc(txt)}</span><span class="pill ${ok===true?'s':ok===false?'l':'n'}">${ok===true?'OK':ok===false?'Failed':'—'}</span>`);
   for(const k of VENUES){const st=ve&&ve.st[k];row(`${k} perps`,st?st.ok:null,st?(st.ok?`${st.n} markets`:st.err):why(['venues']))}
-  const core=[['Binance spot charts','btc1h'],['Coinbase','cb'],['Deribit DVOL','dvol'],['CoinGecko','mk'],['CoinGecko global','glob'],['Twelve Data (macro)','spy1h']];
+  const core=[['Binance spot charts','btc1h'],['Coinbase','cb'],['Deribit DVOL','dvol'],['CoinGecko','mk'],['CoinGecko global','glob'],['Flow app','flow'],['DefiLlama stablecoins','stab'],['Twelve Data (macro)','spy1h']];
   for(const [n,k] of core){const c=cache[k];row(n,c?(c.v&&!c.err?true:c.err?false:null):null,c?(c.err?c.err:'Live'):'Loading…')}
   $('hl-rows').innerHTML=rows.join('');
   const bad=rows.filter(r=>r.includes('pill l')).length;
@@ -1395,7 +1427,7 @@ const TIDE={
   '0,1':['Rising','Alts rising · be selective','var(--pull)','Alts are going up but not clearly beating BTC. Only coins that are.'],
   '0,0':['Mixed','Mixed · best setups only','var(--neu)','No clear alt move either way.'],
   '0,-1':['Falling','Alts falling · wait','var(--off)','Most alts are in 4H downtrends. No rush.'],
-  '-1,1':['BTC leading','BTC leading · majors only','var(--neu)','Alts are rising but BTC is rising faster. Strongest majors at most.'],
+  '-1,1':['Rising with BTC','Alts rising with BTC','var(--pull)','Alts are going up and BTC is going up faster. Longs are fine; let each coin\'s daily line decide.'],
   '-1,0':['Alts lagging','Alts lagging · stand aside','var(--bounce)','Money prefers BTC. Most alts will lag.'],
   '-1,-1':['Alts off','Alts off','var(--off)','Alts are falling and losing to BTC. Stay out of alt longs.']
 };
@@ -1412,40 +1444,43 @@ function altRows(){
     const late=!!((hu&&hu.late)||(rd&&rd.stage[1]==='ex')||(sc&&fin(sc.ext)&&sc.ext>20)||(m&&((fin(m.p24)&&m.p24>30)||(fin(m.p7)&&m.p7>80))));
     const die=rd&&!rd.noData?rd.die:null,trend=sc?sc.trend:null,lp=sc?sc.lp:null;
     const longCrowd=!!(sc&&((fin(sc.f)&&sc.f>0.03)||(fin(sc.ls)&&sc.ls>2.5)));
-    const C={W:fin(rel7)&&rel7>0,M:fin(rel30)&&rel30>0,D:fin(p7)&&p7>0,T:trend>0,S:lp>=60,E:!late};
-    const n=Object.values(C).filter(Boolean).length;
+    const line=rd?rd.line:null;
+    const C={W:fin(rel7)&&rel7>0,G:!!line&&line.k===1,D:fin(p7)&&p7>0,T:trend>0,S:lp>=60,E:!late};
+    const n=Object.values(C).filter(Boolean).length; // pl: long setup, sp: spot, own daily line decides
     const pl=C.W&&C.T&&C.S&&C.E&&!longCrowd&&!(die>=3);
-    const sp=!!(rd&&rd.good&&!rd.noData&&rd.score>=4&&rd.die<=2&&!late&&fin(rd.rel30,rd.rel90)&&rd.rel30>0&&rd.rel90>0);
+    const sp=!!(rd&&rd.good&&!rd.noData&&line&&line.k===1&&rd.die<=2&&!late);
     const weak=die>=3||(fin(rel7,rel30)&&rel7<0&&rel30<0&&trend<0);
     const mcap=m?m.mcap:null;
     const ord=pl&&sp?6:pl?5:sp?4:late?1:weak?0:n>=4?3:2;
-    return {c,rd,pl,sp,late,weak,ord,n,C,p7,rel7,rel30,trend,lp,die,longCrowd,f:sc?sc.f:null,d24:sc&&fin(sc.d24)?sc.d24:m?m.p24:null,small:!fin(mcap)||mcap<S.minCap*1e9,meme:!!(m&&memes.has(m.id)),mine:!!(rd&&rd.mine),perp:!!sc};
+    return {c,rd,line,lk:line?line.k:null,pl,sp,late,weak,ord,n,C,p7,rel7,rel30,trend,lp,die,longCrowd,f:sc?sc.f:null,d24:sc&&fin(sc.d24)?sc.d24:m?m.p24:null,small:!fin(mcap)||mcap<S.minCap*1e9,meme:!!(m&&memes.has(m.id)),mine:!!(rd&&rd.mine),perp:!!sc};
   });
 }
 function alts(p,s,x){
   const T=altTide(x),k=TIDE[T.v+','+T.d],bear=[0,1,2,3].includes(s.id);
-  let L=p.size.L,sz=bear?(s.as>=2?'Small':'None'):s.as>=2?'Normal':s.as<=-2?'None':'Small';const wy=[];
+  const sr=g('sr'),bl=sr&&sr.map.BTC?sr.map.BTC.line:null,bk=g('basket'),sb=g('stab'),stab=sb?sb.g:bk?pct(bk.stNow,bk.stPast):null,shrink=fin(stab)&&stab<0;
+  let L=p.size.L;const wy=[];
+  const sz=!bl?'–':bl.k<0?'None':bl.k===0||shrink||bear?'Small':'Normal';
   if(T.ready&&p.ready&&s.ready){
-    if(bear)wy.push('Spot regime is bearish, so '+(L>0.5?'':'perps longs are capped at 0.5R and ')+'spot alts are small at most');
-    if(T.d<0){if(L>0.25){L=0.25;wy.push('Alts are falling in dollars, so alt longs are cut to 0.25R')}if(sz!=='None'){sz='Wait';wy.push('Spot alts wait until alts rise in dollars')}}
-    else if(T.v<0&&L>0.25){L=0.25;wy.push('Alts are losing to BTC, so alt longs are cut to 0.25R')}
+    if(bear&&p.size.why.some(w=>w.startsWith('Spot regime')))wy.push('Spot regime is bearish, so perps longs are capped at 0.5R');
+    if(T.d<0&&L>0.25){L=0.25;wy.push('Alts are falling in dollars, so alt longs are cut to 0.25R')}
+    if(bl&&bl.k<0)wy.push('BTC daily line is red, so no new spot alts');
+    else if(bl&&sz==='Small')wy.push('Spot alts are small because '+[bl.k===0?'the BTC daily line is yellow':'',shrink?'stablecoin supply is shrinking':'',bear?'the spot regime is bearish':''].filter(Boolean).join(' and '));
   }
   // back-off conditions
   const mk=g('mk'),B=[
-    ['Alt gate (daily) says no',live(s.A)>=2?s.as<=-2:null],
+    [`Stablecoin supply shrinking · 30 days${fin(stab)?` (${sg(stab,1)}%)`:''}`,fin(stab)?shrink:null],
     ['Money going into stables',x.I.TOTAL?x.id===0:null],
-    ['BTC up in share, alts bleeding',x.I.TOTAL?x.id===2:null],
     ['4H breadth 40% or less',fin(T.b4)?T.b4<=40:null],
-    ['Perps bearish turn · Turning',p.ready?p.turn.d<0&&p.turn.lvl>=3:null]];
+    ['Perps bearish turn · Turning',p.ready?p.turn.d<0&&p.turn.lvl>=3:null]]; // stablecoins first: the condition that mattered most
   const hit=B.filter(b=>b[1]===true).length,known=B.some(b=>b[1]!==null);
-  const good=T.v+T.d>0&&T.d>=0,short=p.ready&&p.size.L<p.size.S,why1=B.find(b=>b[1]===true);
+  const good=T.d>0||(T.v>0&&T.d===0),short=p.ready&&p.size.L<p.size.S,why1=B.find(b=>b[1]===true);
   if(short)wy.push('Perps regime leans short, so longs are scalps only');
   if(hit&&good&&L>0.25){L=0.25;wy.push('A back-off condition is triggered, so alt longs are cut to 0.25R')}
   if(T.ready){
     const hold=good&&(hit||short);
     $('a-bias').textContent=k[0];$('a-bias').style.setProperty('--bc',k[2]);$('a-head').textContent=hold?k[0]+' · hold off':k[1];$('a-head').style.setProperty('--rc',hold?'var(--bounce)':k[2]);$('a-adv').textContent=hold?(hit?`The alt move is there, but a back-off condition is triggered: ${why1[0].charAt(0).toLowerCase()+why1[0].slice(1)}.`:'The alt move is there, but the perps regime leans short. Wait for it to turn before buying leaders.'):k[3];
   }else if(cache.mk&&cache.mk.err){$('a-bias').textContent='No data';$('a-head').textContent='No alt data yet';$('a-adv').textContent='CoinGecko: '+cache.mk.err+'. It retries by itself.'}
-  $('a-L').textContent=T.ready&&p.ready?L+'R':'–';$('a-S').textContent=T.ready&&s.ready?sz:'–';
+  $('a-L').textContent=T.ready&&p.ready?L+'R':'–';$('a-S').textContent=s.ready?sz:'–';
   $('a-why').innerHTML=wy.map(w=>`<li>${esc(w)}</li>`).join('');
   scale('ar',T.vs,2,-2,4);scale('aa',T.ds,2,-2,4);
   tier('ar',T.V,T.v,T.vs,live(T.V),'Rotation');tier('aa',T.D,T.d,T.ds,live(T.D),'Direction');
@@ -1456,23 +1491,38 @@ function alts(p,s,x){
   ALT=altRows();
   const body=$('al-body'),src2=ALT.length>0;
   sortHead('al');
-  if(!src2){for(const i of ['a-pl','a-sp'])$(i).innerHTML=`<li><span class="mu">${esc(why(['mk']))}</span></li>`;body.innerHTML=`<tr><td colspan="11" class="mu">${esc(why(['mk']))}</td></tr>`;return}
+  if(!src2){for(const i of ['a-pl','a-sp'])$(i).innerHTML=`<li><span class="mu">${esc(why(['mk']))}</span></li>`;body.innerHTML=`<tr><td colspan="12" class="mu">${esc(why(['mk']))}</td></tr>`;return}
   const li=(r,t,c,z)=>`<li><span>${esc(r.c)}${r.meme?' <span class="q w">meme</span>':r.small?' <span class="q w">small</span>':''}</span><span class="${c}">${t}</span><span class="mu">${z}</span></li>`;
   const by=(a,b)=>b.n-a.n||(fin(b.rel7)?b.rel7:-1e9)-(fin(a.rel7)?a.rel7:-1e9);
   const vis=ALT.filter(r=>!alQ||!r.small);
   const pl=vis.filter(r=>r.pl).sort((a,b)=>b.lp-a.lp||by(a,b)),spl=vis.filter(r=>r.sp).sort((a,b)=>b.rd.score-a.rd.score||by(a,b));
   $('a-pl').innerHTML=pl.length?pl.slice(0,5).map(r=>li(r,`Long ${r.lp}%`,'up',`${sg(r.rel7,1)}% vs BTC 7d`)).join(''):`<li><span class="mu">${g('scan')?'None right now. That is a valid answer.':esc(why(['scan']))}</span></li>`;
-  $('a-spt').textContent=sz==='Wait'||sz==='None'?'Spot shopping list · not yet':'Spot shortlist';
-  $('a-sp').innerHTML=spl.length?spl.slice(0,5).map(r=>li(r,`${r.rd.score}/7 · ${r.rd.stage[2]}`,'up',`${sg(r.rel30,0)}% vs BTC 30d`)).join(''):`<li><span class="mu">${g('sr')?'None right now. That is a valid answer.':esc(why(['sr']))}</span></li>`;
+  $('a-spt').textContent=sz==='None'?'Spot list · wait for BTC':'Spot shortlist';
+  $('a-sp').innerHTML=spl.length?spl.slice(0,5).map(r=>li(r,`Green ${r.line.days}d`,'up',`die risk ${r.die}/5`)).join(''):`<li><span class="mu">${g('sr')?'None right now. That is a valid answer.':esc(why(['sr']))}</span></li>`;
   let v=alF==='pl'?vis.filter(r=>r.pl):alF==='sp'?vis.filter(r=>r.sp):alF==='weak'?vis.filter(r=>r.weak):alF==='best'?vis.filter(r=>r.ord>=3):vis;
   v=v.slice().sort(alF==='weak'?(a,b)=>(b.die||0)-(a.die||0)||(a.rel30||0)-(b.rel30||0):(a,b)=>b.ord-a.ord||by(a,b));
   if(SORT.al&&SORT.al.k!=='auto')v.sort(cmp(SORT.al.k,SORT.al.d));
   const hid=alQ?ALT.filter(r=>r.small).length:0,wait=[['perps scanner','scan'],['spot radar','sr']].filter(z=>!g(z[1])).map(z=>z[0]);
   $('al-note').textContent=`${ALT.length} alts from your perps coins, spot radar and hunt`+(hid?` · ${hid} small caps hidden`:'')+(wait.length?` · still loading: ${wait.join(', ')}`:'')+' · tap a column to sort';
   const tag=r=>r.ord===6?'<span class="stg pl">Perps long</span> <span class="stg sp">Spot</span>':r.ord===5?'<span class="stg pl">Perps long</span>':r.ord===4?'<span class="stg sp">Spot</span>':r.ord===1?'<span class="stg lt">Too late</span>':r.ord===0?'<span class="stg wk2">Weak</span>':r.ord===3?'<span class="stg wt">Watch</span>':'<span class="mu">—</span>';
-  body.innerHTML=v.length?v.slice(0,150).map(r=>`<tr><td>${r.mine?'★ ':''}${esc(r.c)}${r.meme?' <span class="q w">meme</span>':r.small?' <span class="q w">small</span>':''}${r.perp?'':' <span class="q">not in scanner</span>'}</td><td>${tag(r)}</td><td><b>${r.n}/6</b> <span class="dots">${Object.keys(r.C).map(q=>r.C[q]?`<i>${q}</i>`:'·').join('')}</span></td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.p7)}">${sg(r.p7,1)}%</td><td class="${cls(r.rel7)}">${sg(r.rel7,1)}%</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${cls(r.trend)}">${r.trend===null?'—':r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${r.lp>=60?'up':'mu'}">${fin(r.lp)?r.lp:'—'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%${r.longCrowd?' <span class="q w">crowded</span>':''}</td><td class="${r.die>=3?'dn':'mu'}">${fin(r.die)?r.die+'/5':'—'}</td></tr>`).join(''):`<tr><td colspan="11" class="mu">${alF==='best'||alF==='pl'||alF==='sp'?'Nothing passes right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
+  body.innerHTML=v.length?v.slice(0,150).map(r=>`<tr><td>${r.mine?'★ ':''}${esc(r.c)}${r.meme?' <span class="q w">meme</span>':r.small?' <span class="q w">small</span>':''}${r.perp?'':' <span class="q">not in scanner</span>'}</td><td>${tag(r)}</td><td>${r.line?lineDot(r.line)+LN[r.line.k][0]+` <span class="q">${r.line.days}d</span>`:'<span class="mu">—</span>'}</td><td><b>${r.n}/6</b> <span class="dots">${Object.keys(r.C).map(q=>r.C[q]?`<i>${q}</i>`:'·').join('')}</span></td><td class="${cls(r.d24)}">${sg(r.d24,1)}%</td><td class="${cls(r.p7)}">${sg(r.p7,1)}%</td><td class="${cls(r.rel7)}">${sg(r.rel7,1)}%</td><td class="${cls(r.rel30)}">${sg(r.rel30,1)}%</td><td class="${cls(r.trend)}">${r.trend===null?'—':r.trend>0?'Up':r.trend<0?'Down':'Flat'}</td><td class="${r.lp>=60?'up':'mu'}">${fin(r.lp)?r.lp:'—'}</td><td class="${fin(r.f)&&r.f>0.03?'dn':fin(r.f)&&r.f<-0.01?'up':''}">${sg(r.f,4)}%${r.longCrowd?' <span class="q w">crowded</span>':''}</td><td class="${r.die>=3?'dn':'mu'}">${fin(r.die)?r.die+'/5':'—'}</td></tr>`).join(''):`<tr><td colspan="12" class="mu">${alF==='best'||alF==='pl'||alF==='sp'?'Nothing passes right now. That is a valid answer.':'Nothing to show.'}</td></tr>`;
 }
 
+function extras(p){
+  const sr=g('sr'),m=sr?sr.map:null,fl=g('flow');
+  if(m){
+    const all=Object.entries(m).filter(([,v])=>v.line),n=k=>all.filter(([,v])=>v.line.k===k).length;
+    $('dl-n').textContent=`${n(1)} green · ${n(0)} yellow · ${n(-1)} red`;
+    $('dl-rows').innerHTML=['BTC','ETH','SOL','XRP','BNB'].map(c=>{const l=m[c]&&m[c].line;return `<span class="k">${c}</span><span class="num">${l?l.days+(l.days>1?' days':' day'):'—'}</span><span style="font-weight:600">${l?lineDot(l)+LN[l.k][0]:'—'}</span>`}).join('');
+  }else $('dl-rows').innerHTML=`<span class="k">${esc(why(['sr']))}</span>`;
+  const el=$('fw-l');
+  if(!fl){el.innerHTML=`<li><span class="mu">${esc(why(['flow']))}</span></li>`;return}
+  const age=(Date.now()-fl.t)/HR,lean=p.ready?Math.sign(p.size.L-p.size.S):0,tfv={'30m':1,'1h':2,'2h':3,'4h':4,'12h':5,'1d':6,'1w':7,'1M':8};
+  const v=fl.log.slice().sort((a,b)=>(tfv[b.tf]||0)-(tfv[a.tf]||0)||b.tt-a.tt);
+  $('fw-v').textContent=age>3?`Old: ${f(age,0)}h`:`${v.length} live`;$('fw-v').className='pill '+(age>3?'l':'n');
+  const z=x=>!fin(x)?'—':x>=1000?f(x,0):x>=1?f(x,2):String(+x.toPrecision(4));
+  el.innerHTML=v.length?v.slice(0,8).map(e=>{const d=e.side==='bull'?1:-1,w=!lean?'':d===lean?'with':'against';return `<li><span><b>${esc(e.c)}</b> <span class="${d>0?'up':'dn'}">${d>0?'long':'short'}</span> <span class="q">${esc(e.tf)}</span><br><span class="q">in ${z(e.entry)} · stop ${z(e.pb)} · target ${z(e.tg)}</span></span><span class="${w==='with'?'up':w?'dn':'mu'}">${w}</span><span></span></li>`}).join(''):'<li><span class="mu">None right now. That is a valid answer.</span></li>';
+}
 let LAST=null;
 function render(){try{render0()}catch(e){console.error('render',e);const u=$('upd');if(u)u.textContent='Display error: '+e.message}}
 function render0(){
@@ -1519,6 +1569,7 @@ function render0(){
   radar(p,s);
   hunt(p);
   alts(p,s,x);
+  extras(p);
   health();
   if(p.ready)document.title=(t.lvl>=2?(t.d>0?'↑ ':'↓ '):'')+rp[3]+' · '+(s.ready?rs[3]:'…');
   drawLog();
@@ -1562,7 +1613,9 @@ window.RR_SNAPSHOT=()=>{
     spot:{id:s.id,reg:REG_S[s.id][0],ready:s.ready,ws:s.ws,ds:s.ds,as:s.as,alt:s.av[0],D:V(s.D),W:V(s.W),A:V(s.A)},
     rot:mk?{br1h:mk.n?mk.cnt[mi]/mk.n*100:null,br4h:mk.n?mk.c4/mk.n*100:null,share7:mk.share7,share30:mk.share30,ud:mk.ud[mi],ude:mk.ude[mi]}:null,
     rotation:LAST.x?{id:LAST.x.id,stage:ROT[LAST.x.id][0],idx:Object.fromEntries(Object.entries(LAST.x.I).map(([k,x])=>[k,{lvl:x.lvl,ch24:x.ch24,ch7:x.ch7,up1:x.up1,up4:x.up4}]))}:null,
-    scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank})),
+    scan:SCN.map(r=>({c:r.c,lp:r.lp,sp:r.sp,sig:r.sig?r.sig[1]:null,small:r.small,src:r.src,hip3:r.hip3,d24:r.d24,r7:r.r7,trend:r.trend,f:r.f,oi24:r.oi24,ls:r.ls,volX:r.volX,ext:r.ext,fromHi:r.fromHi,bw:r.bwRank,px:r.px,atr:r.atr})),
+    lines:Object.fromEntries(Object.entries((g('sr')||{map:{}}).map).filter(([,m])=>m.line).map(([c,m])=>[c,m.line.k])),
+    alts:ALT.filter(r=>r.pl||r.sp).map(r=>({c:r.c,pl:r.pl,sp:r.sp,n:r.n,line:r.lk,rel7:r.rel7,rel30:r.rel30,die:r.die})),altL:$('a-L').textContent,altS:$('a-S').textContent,stab:g('stab')?g('stab').g:null,
     hunt:HUNT.filter(r=>r.early>=3).sort((a,b)=>b.early-a.early).slice(0,40).map(r=>({c:r.c,rank:r.rank,climb:r.climb,early:r.early,stage:r.stage[2],p24:r.p24,p7:r.p7,rel7:r.rel7,rel30:r.rel30,ath:r.ath,hi7:r.hi7,tv:r.tv,nv:r.nv,fund:r.fund,newPerp:r.np,checks:'RAKVLCTP'.split('').filter(k=>r.C[k]).join('')})),
     srcs};
 };
@@ -1587,7 +1640,7 @@ async function refresh(){
   const step=p=>p.then(render,render);
   const deadline=setTimeout(()=>{busy=false},120000); // a stuck source can never freeze future refreshes
   const one=p=>p.then(()=>{done++;$('upd').textContent=`Loading ${done}/${total}…`;render()},()=>{done++;render()});
-  const core=[LOAD.btc1h(),LOAD.btc4h(),LOAD.cb(),LOAD.oi(),LOAD.oi4h(),LOAD.crowd(),LOAD.dvol(),LOAD.ethbtc4h(),LOAD.btcD(),LOAD.btcW(),LOAD.ethbtc(),LOAD.ethbtcW(),LOAD.spy1h(),LOAD.jpy(),LOAD.eur1h(),LOAD.eur(),LOAD.qqq(),LOAD.vix()];
+  const core=[LOAD.btc1h(),LOAD.btc4h(),LOAD.cb(),LOAD.oi(),LOAD.oi4h(),LOAD.crowd(),LOAD.dvol(),LOAD.ethbtc4h(),LOAD.btcD(),LOAD.btcW(),LOAD.ethbtc(),LOAD.ethbtcW(),LOAD.spy1h(),LOAD.jpy(),LOAD.eur1h(),LOAD.eur(),LOAD.qqq(),LOAD.vix(),LOAD.flow(),LOAD.stab()];
   let done=0;const total=core.length+3;
   try{
     await Promise.allSettled([
